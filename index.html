@@ -1378,10 +1378,10 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     return 'Basic ' + btoa(String(key).trim() + ':' + String(secret).trim());
   }
 
-  async function get(path, auth, tries) {
+  async function get(path, auth, tries, base) {
     let res;
     try {
-      res = await fetch(BASE + path, { headers: { Authorization: auth } });
+      res = await fetch((base || BASE) + path, { headers: { Authorization: auth } });
     } catch (e) {
       const err = new Error('blocked');
       err.kind = 'network';
@@ -1389,7 +1389,7 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     }
     if (res.status === 429 && (tries || 0) < 3) {
       await sleep(8000);
-      return get(path, auth, (tries || 0) + 1);
+      return get(path, auth, (tries || 0) + 1, base);
     }
     if (!res.ok) {
       const err = new Error('http ' + res.status);
@@ -1400,17 +1400,18 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     return res.json();
   }
 
-  async function fetchAll(key, secret, progress) {
+  async function fetchAll(key, secret, progress, proxy) {
     const auth = authHeader(key, secret);
+    const base = proxy ? String(proxy).trim().replace(/\/+$/, '') : '';
     if (progress) progress('Reading positions…');
-    const positions = await get('/api/v0/equity/positions', auth);
+    const positions = await get('/api/v0/equity/positions', auth, 0, base);
     const items = [];
     let path = '/api/v0/equity/history/dividends?limit=50';
     let pages = 0;
     while (path && pages < 80) {
       await sleep(3200);
       if (progress) progress('Reading dividends, page ' + (pages + 1) + '…');
-      const page = await get(path, auth);
+      const page = await get(path, auth, 0, base);
       (page.items || []).forEach((x) => items.push(x));
       path = page.nextPagePath || null;
       pages++;
@@ -1421,7 +1422,8 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
   function explain(e) {
     if (e.kind === 'network') {
       return 'Trading 212 did not answer. Either this browser is not ' +
-        'allowed to call it directly, or you are offline. Nothing was changed.';
+        'allowed to call it directly (add a relay address below), the ' +
+        'relay address is wrong, or you are offline. Nothing was changed.';
     }
     if (e.status === 401) return 'Trading 212 rejected the key or secret.';
     if (e.status === 403) {
@@ -2513,6 +2515,9 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
       'autocomplete="off" value="' + esc(c.key || '') + '"></label>' +
       '<label class="field">API secret<input id="sync-secret" type="password" ' +
       'autocomplete="off" value="' + esc(c.secret || '') + '"></label>' +
+      '<label class="field">Relay address (only if blocked)<input id="sync-proxy" ' +
+      'type="text" autocomplete="off" placeholder="https://folio-relay.yourname.workers.dev" ' +
+      'value="' + esc((state.creds.__proxy) || '') + '"></label>' +
       '<label class="field"><span><input id="sync-remember" type="checkbox"' +
       (y.remember || c.key ? ' checked' : '') + '> Remember on this device' +
       '</span></label>' +
@@ -2531,6 +2536,8 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     const secret = $('#sync-secret').value.trim();
     y.account = acct;
     y.remember = $('#sync-remember').checked;
+    const proxy = $('#sync-proxy').value.trim();
+    state.creds.__proxy = proxy;
     if (!key || !secret) {
       y.msg = 'Enter both the key and the secret.';
       y.bad = true;
@@ -2556,7 +2563,7 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
         y.msg = m;
         const el = document.querySelector('#sync-status');
         if (el) el.textContent = m;
-      });
+      }, proxy);
       const today = new Date().toISOString().slice(0, 10);
       const snap = T212Api.positionsToTxs(data.positions, acct, today);
       const divs = T212Api.dividendsToTxs(data.dividends, acct, state.txs);
