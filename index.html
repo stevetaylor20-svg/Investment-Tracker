@@ -1450,11 +1450,11 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
   'use strict';
 
   const DEFAULTS = [
-    { id: 'allshare', name: 'FTSE All-Share', ticker: '^ftas', yield: 0.035 },
-    { id: 'ftse100', name: 'FTSE 100', ticker: 'cukx.uk', yield: 0 },
-    { id: 'sp500', name: 'S&P 500', ticker: 'vuag.uk', yield: 0 },
-    { id: 'world', name: 'MSCI World', ticker: 'swda.uk', yield: 0 },
-    { id: 'em', name: 'Emerging markets', ticker: 'emim.uk', yield: 0 },
+    { id: 'allshare', name: 'FTSE All-Share', ticker: '^FTAS', yield: 0.035 },
+    { id: 'ftse100', name: 'FTSE 100', ticker: 'CUKX.L', yield: 0 },
+    { id: 'sp500', name: 'S&P 500', ticker: 'VUAG.L', yield: 0 },
+    { id: 'world', name: 'MSCI World', ticker: 'SWDA.L', yield: 0 },
+    { id: 'em', name: 'Emerging markets', ticker: 'EMIM.L', yield: 0 },
   ];
 
   const DAY = 86400000;
@@ -1595,22 +1595,51 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     };
   }
 
-  async function fetchStooq(ticker) {
+  // Old saved tickers like "vuag.uk" become Yahoo style "VUAG.L".
+  function yahooSymbol(t) {
+    const u = String(t || '').trim().toUpperCase();
+    return u.replace(/\.UK$/, '.L');
+  }
+
+  // Yahoo chart JSON -> [[date, value]]. Adjusted close includes dividends.
+  function parseYahoo(json) {
+    const r = json && json.chart && json.chart.result && json.chart.result[0];
+    if (!r || !r.timestamp) return [];
+    const ind = r.indicators || {};
+    const adj = ind.adjclose && ind.adjclose[0] && ind.adjclose[0].adjclose;
+    const cl = ind.quote && ind.quote[0] && ind.quote[0].close;
+    const vals = adj || cl || [];
+    const out = [];
+    r.timestamp.forEach((t, i) => {
+      const v = vals[i];
+      if (v > 0) out.push([new Date(t * 1000).toISOString().slice(0, 10), v]);
+    });
+    return out;
+  }
+
+  // Goes through your relay (browsers block Yahoo directly).
+  async function fetchYahoo(ticker, proxy) {
+    const base = proxy ? String(proxy).trim().replace(/\/+$/, '') : '';
+    if (!base) {
+      const err = new Error('no relay');
+      err.kind = 'norelay';
+      throw err;
+    }
     let res;
     try {
-      res = await fetch('https://stooq.com/q/d/l/?i=d&s=' + encodeURIComponent(ticker));
+      res = await fetch(base + '/yahoo/' + encodeURIComponent(yahooSymbol(ticker)));
     } catch (e) {
       const err = new Error('blocked');
       err.kind = 'network';
       throw err;
     }
     if (!res.ok) throw new Error('http ' + res.status);
-    const rows = parseSeries(await res.text());
+    const rows = parseYahoo(await res.json());
     if (!rows.length) throw new Error('empty');
     return rows;
   }
 
-  const Bench = { DEFAULTS, parseSeries, withYield, priceOn, flowsOf, xirr, compare, fetchStooq };
+  const Bench = { DEFAULTS, parseSeries, withYield, priceOn, flowsOf, xirr, compare, fetchYahoo, parseYahoo, yahooSymbol };
   root.Folio = root.Folio || {};
   root.Folio.Bench = Bench;
   if (typeof module !== 'undefined') module.exports = Bench;
@@ -2397,14 +2426,15 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     let h = '<section class="card"><h2>Compare with indexes</h2>' +
       '<p class="note">Asks: if every pound you put in (and took out) had ' +
       'gone into the index on the same day, what would it be worth now? ' +
-      'Use a total-return series so dividends are included. Accumulating ' +
+      'Prices come through your relay from Yahoo Finance. Total-return ' +
+      'series include dividends. Accumulating ' +
       'index funds are good stand-ins. Where only a price index is ' +
       'available, enter a yield and Folio adds it for you.</p>';
     h += cfg.map((c) => {
       const d = b.data[c.id];
       const have = d ? d.rows.length + ' days to ' + d.rows[d.rows.length - 1][0] : 'no data';
       return '<div class="pfrow"><b>' + esc(c.name) + '</b>' +
-        '<label class="field">Ticker<input class="bn-tk" type="text" data-id="' +
+        '<label class="field">Yahoo ticker<input class="bn-tk" type="text" data-id="' +
         c.id + '" value="' + esc(c.ticker) + '"></label>' +
         '<label class="field">Assumed yield % (price-only series)' +
         '<input class="bn-y" type="text" inputmode="decimal" data-id="' + c.id +
@@ -2465,16 +2495,17 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     let fail = 0;
     for (const c of benchCfg()) {
       try {
-        const rows = await Bench.fetchStooq(c.ticker);
-        b.data[c.id] = { rows, src: 'stooq' };
+        const rows = await Bench.fetchYahoo(c.ticker, state.creds.__proxy);
+        b.data[c.id] = { rows, src: 'yahoo' };
         ok++;
       } catch (e) { fail++; }
     }
     b.busy = false;
     b.bad = fail > 0;
-    b.msg = ok + ' indexes loaded' + (fail ? ', ' + fail + ' failed. The data ' +
-      'source may block browsers or a ticker is wrong. Use Load CSV instead ' +
-      '(download daily history from Stooq or Yahoo Finance).' : '.');
+    b.msg = ok + ' indexes loaded' + (fail ? ', ' + fail + ' failed. ' +
+      (state.creds.__proxy ? 'Check the ticker (Yahoo style, such as VUAG.L) ' +
+        'and the relay. Or use Load CSV.' :
+        'Add your relay address on the Import tab first. Or use Load CSV.') : '.');
     await saveBench();
     render();
   }
