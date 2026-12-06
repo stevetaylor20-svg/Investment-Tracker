@@ -1031,10 +1031,15 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
 
   /* Brokers' files carry no instrument type, so this is a best guess from
    * the name and ISIN. The user can override any holding. */
+  const BOND_TICKERS = ['BIPS', 'TFIF'];
+
   function guessType(h) {
     const name = (h.name || '').toLowerCase();
     const isin = (h.isin || '').toUpperCase();
-    const bondWords = /\b(bond|bonds|gilt|gilts|treasury|treasuries|fixed income|loan stock|debenture)\b/;
+    const tick = (h.ticker || '').toUpperCase().replace(/\.L$/, '');
+    // Well-known bond trusts whose names may not say "bond".
+    if (BOND_TICKERS.indexOf(tick) >= 0) return 'bond';
+    const bondWords = /\b(bond|bonds|gilt|gilts|treasury|treasuries|fixed income|fixed interest|loan stock|debenture|debentures|high yield|floating rate|convertibles?|income plus|inflation.linked|corporate debt)\b/;
     if (bondWords.test(name)) return 'bond';
     const isFundName = /\b(etf|etfs|etc|ucits|index|fund|funds)\b/.test(name);
     if (/\breits?\b/.test(name)) return 'reit';
@@ -2663,6 +2668,10 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
         return;
       }
     }
+    // Save the key now so a redraw or a failed sync never loses it.
+    if (y.remember) state.creds[acct] = { key, secret };
+    else delete state.creds[acct];
+    await Store.setKV('creds', state.creds);
     y.busy = true;
     y.bad = false;
     y.msg = 'Connecting…';
@@ -2895,6 +2904,13 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
         return;
       }
       if (t.id === 'sync-acct') {
+        // Keep what was typed for the account we are leaving.
+        const k0 = ($('#sync-key') || {}).value;
+        const s0 = ($('#sync-secret') || {}).value;
+        if (k0 && s0) {
+          state.creds[state.sync.account] = { key: k0.trim(), secret: s0.trim() };
+          await Store.setKV('creds', state.creds);
+        }
         state.sync.account = t.value;
         render();
         return;
