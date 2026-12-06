@@ -1589,23 +1589,42 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
       const g = t.broker + '|' + (t.account || '');
       if (!snap.has(g) || t.date > snap.get(g)) snap.set(g, t.date);
     });
+    const ev = txs.filter((t) => {
+      if (!['holding', 'buy', 'sell', 'dividend'].includes(t.type)) return false;
+      const sd = snap.get(t.broker + '|' + (t.account || ''));
+      if (t.type === 'holding') return t.date === sd;
+      if ((t.type === 'buy' || t.type === 'sell') && sd && t.date <= sd) return false;
+      return true;
+    }).sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0));
+    // Replay holdings so a sale or dividend is only counted when there is a
+    // matching purchase on record. Shares bought before your history starts
+    // would otherwise look like pure profit.
+    const held = new Map();
     const flows = [];
     const divs = [];
-    txs.forEach((t) => {
-      const sd = snap.get(t.broker + '|' + (t.account || ''));
+    let excluded = 0;
+    ev.forEach((t) => {
+      const k = t.broker + '|' + (t.account || '') + '|' + (t.isin || t.ticker || t.name);
+      const h = held.get(k) || 0;
       if (t.type === 'holding') {
-        if (t.date !== sd) return;
+        held.set(k, t.qty);
         const v = t.price > 0 ? t.qty * t.price : t.amount;
         if (v > 0) flows.push({ date: t.date, amt: v });
-      } else if (t.type === 'buy' || t.type === 'sell') {
-        if (sd && t.date <= sd) return;
-        if (t.amount > 0) flows.push({ date: t.date, amt: t.type === 'buy' ? t.amount : -t.amount });
-      } else if (t.type === 'dividend') {
+      } else if (t.type === 'buy') {
+        held.set(k, h + t.qty);
+        if (t.amount > 0) flows.push({ date: t.date, amt: t.amount });
+      } else if (t.type === 'sell') {
+        const m = Math.min(t.qty, h);
+        if (m <= 1e-9) { excluded++; return; }
+        if (m < t.qty - 1e-9) excluded++;
+        held.set(k, h - m);
+        if (t.amount > 0) flows.push({ date: t.date, amt: -t.amount * (m / t.qty) });
+      } else if (h > 1e-9) {
         divs.push({ date: t.date, amt: t.amount });
       }
     });
     flows.sort((a, b) => (a.date < b.date ? -1 : 1));
-    return { flows, divs };
+    return { flows, divs, excluded };
   }
 
   function xirr(cfs) {
@@ -1627,7 +1646,7 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
   /* txs: this view's transactions. series: total-return series.
    * actualValue: your current portfolio value. today: 'YYYY-MM-DD'. */
   function compare(txs, series, actualValue, today) {
-    const { flows, divs } = flowsOf(txs);
+    const { flows, divs, excluded } = flowsOf(txs);
     if (!flows.length || !series.length) return null;
     const start = flows[0].date;
     let shares = 0;
@@ -1666,7 +1685,7 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     const years = (end - ms(start)) / (365 * DAY);
     return {
       start, years, invested, pot, actual, gap: actual - pot,
-      divTotal, clamped, lastDate,
+      divTotal, clamped, excluded, lastDate,
       seriesStart: series[0][0],
       earlyFlows: flows.filter((f) => f.date < series[0][0]).length,
       stale: (end - ms(lastDate)) / DAY > 10,
@@ -2540,6 +2559,9 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
       if (r.earlyFlows) notes.push(c.name + ': ' + r.earlyFlows + ' of your ' +
         'trades pre-date this series, so they are priced at its first value.');
       if (r.stale) notes.push(c.name + ': data ends ' + r.lastDate + '. Fetch again.');
+      if (r.excluded && c === cfg[0]) notes.push(r.excluded + ' sales were of shares ' +
+        'bought before your records start. Those are left out so they do not ' +
+        'count as pure profit.');
       if (r.clamped) notes.push(c.name + ': ' + r.clamped + ' sales exceeded the index holding and were capped.');
       const tone = r.gap >= 0 ? 'pos' : 'neg';
       rows.push('<tr><td>' + esc(c.name) + '</td><td class="n">' + gbp(r.pot) +
