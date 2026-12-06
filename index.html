@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#257de0">
+<meta name="color-scheme" content="light dark">
+<title>Folio – your portfolio in one place</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --text: #191919;
+  --muted: #666666;
+  --line: #e4e4e4;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --pos: #008a17;
+  --neg: #c9302c;
+  --warn: #9a5b00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0f10;
+    --surface: #191919;
+    --text: #efefef;
+    --muted: #9c9c9c;
+    --line: #333333;
+    --s1: #338ced;
+    --s2: #e76624;
+    --s3: #00a888;
+    --s4: #d28e05;
+    --pos: #0aac23;
+    --neg: #eb6263;
+    --warn: #f2a600;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.top {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.top h1 { margin: 0; font-size: 22px; }
+.sub { color: var(--muted); font-size: 13px; }
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 8px 16px calc(96px + env(safe-area-inset-bottom));
+}
+.tabs {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+.tabs button {
+  flex: 1;
+  min-height: 56px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabs button[aria-current] {
+  color: var(--s1);
+  box-shadow: inset 0 3px 0 var(--s1);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.card h2 { margin: 0 0 10px; font-size: 16px; }
+.note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.note.lead { margin: 0 0 6px; }
+.flag { color: var(--warn); font-weight: 600; font-size: 14px; }
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+@media (min-width: 700px) {
+  .tiles { grid-template-columns: repeat(4, 1fr); }
+}
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+}
+.t-l { color: var(--muted); font-size: 12.5px; }
+.t-v { font-size: 24px; font-weight: 700; margin: 2px 0; }
+.t-s { color: var(--muted); font-size: 12.5px; }
+.t-s a { color: var(--s1); }
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+.kv { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 6px; }
+.kv b { display: block; font-size: 22px; }
+.kv span { color: var(--muted); font-size: 13px; }
+.hb-row { margin: 12px 0; }
+.hb-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.hb-l small, td small, th small { color: var(--muted); }
+.hb-v { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hb-track {
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.hb-fill { height: 100%; border-radius: 4px; }
+.tw { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.hold { min-width: 640px; }
+th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.n { text-align: right; font-variant-numeric: tabular-nums; }
+td small { display: block; font-size: 12px; }
+.px {
+  width: 78px;
+  min-height: 38px;
+  padding: 4px 8px;
+  text-align: right;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.chart { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .ax { fill: var(--muted); font-size: 11px; }
+.chart .bar { fill: var(--s1); }
+.chart .hit { fill: transparent; }
+.chart .hit:hover { fill: color-mix(in srgb, var(--s1) 10%, transparent); }
+.chart .target {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.meter {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 12px;
+}
+.meter div { height: 100%; background: var(--s1); border-radius: 5px; }
+.meter-t { margin: 8px 0 0; font-size: 14px; }
+.chips { display: inline-flex; gap: 2px; }
+.chips i {
+  font-style: normal;
+  font-size: 9px;
+  width: 13px;
+  height: 17px;
+  line-height: 17px;
+  text-align: center;
+  border-radius: 3px;
+  color: var(--muted);
+  background: var(--line);
+}
+.chips i.on { background: var(--s1); color: #fff; font-weight: 700; }
+.field { display: block; font-size: 13px; color: var(--muted); margin: 6px 0; }
+.field input, .field select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.row2 { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .row2 { grid-template-columns: 1fr 1fr; } }
+.drop {
+  position: relative;
+  display: block;
+  margin-top: 12px;
+  padding: 26px 12px;
+  text-align: center;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.drop span { display: block; font-weight: 700; color: var(--s1); }
+.drop small { color: var(--muted); }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--s1);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.btn.ghost { color: var(--text); background: none; border-color: var(--line); }
+.btn.danger { color: var(--neg); background: none; border-color: var(--neg); }
+details { margin: 6px 0; }
+summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+details.alt summary { font-weight: 500; font-size: 13px; color: var(--muted); }
+details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
+.notes { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
+.log { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.log:last-child { border-bottom: 0; }
+.log p { margin: 4px 0; font-size: 14px; }
+.log.bad b { color: var(--neg); }
+.empty { text-align: center; padding: 28px 16px; }
+.empty .btn { margin-top: 12px; }
+.tip {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #fff;
+  background: #191919;
+  border: 1px solid #444;
+  border-radius: 8px;
+  max-width: 80vw;
+}
+.tip[hidden] { display: none; }
+.chiprow { margin-top: 5px; }
+.hrow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.hrow:last-of-type { border-bottom: 0; }
+.h-main b, .h-val b { display: block; }
+.h-main small, .h-val small { display: block; color: var(--muted); font-size: 12.5px; }
+.h-val { text-align: right; font-variant-numeric: tabular-nums; }
+.h-val small.pos { color: var(--pos); }
+.h-val small.neg { color: var(--neg); }
+.h-meta { grid-column: 1; color: var(--muted); font-size: 13px; align-self: center; }
+.h-px { grid-column: 2; justify-self: end; font-size: 13px; color: var(--muted); }
+.h-px .px { margin-left: 6px; }
+:root { --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; }
+@media (prefers-color-scheme: dark) {
+  :root { --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; }
+}
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.h-px { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.h-px label { display: inline-flex; align-items: center; gap: 6px; }
+.ty {
+  min-height: 38px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.h-px { grid-column: 1 / -1; justify-content: flex-start; margin-top: 6px; }
+
+.pfbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.pfbar button {
+  border: 1px solid var(--line, #d0d4da); background: var(--surface);
+  color: inherit; border-radius: 999px; padding: 7px 14px; font: inherit;
+  font-size: 14px; min-height: 36px;
+}
+.pfbar button.on { background: var(--s1); color: #fff; border-color: var(--s1); font-weight: 700; }
+.pfrow { display: flex; align-items: flex-end; gap: 10px; margin: 8px 0; }
+.pfrow label { flex: 1; font-size: 13px; color: var(--muted); }
+.pfrow input, .field input[type=text] {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 4px;
+  padding: 9px 10px; font: inherit; font-size: 16px; color: inherit;
+  background: var(--surface); border: 1px solid var(--line, #d0d4da);
+  border-radius: 8px;
+}
+.pfrow small { color: var(--muted); padding-bottom: 10px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Folio</h1>
+  <span class="sub">Private. Your data stays on this device.</span>
+</header>
+<main id="view" aria-live="polite"></main>
+<nav id="tabs" class="tabs" aria-label="Sections"></nav>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script>
+/* Small CSV and value helpers. No dependencies. */
+(function (root) {
+  'use strict';
+
+  function parse(text) {
+    text = text.replace(/^﻿+/, '');
+    const firstLine = text.split(/\r?\n/, 1)[0] || '';
+    const commas = firstLine.split(',').length;
+    const semis = firstLine.split(';').length;
+    const delim = semis > commas ? ';' : ',';
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+    const pushRow = () => {
+      row.push(field);
+      field = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      row = [];
+    };
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += c;
+      } else if (c === '"') {
+        inQuotes = true;
+      } else if (c === delim) {
+        row.push(field);
+        field = '';
+      } else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        pushRow();
+      } else field += c;
+    }
+    if (field !== '' || row.length) pushRow();
+    return rows;
+  }
+
+  // Some exports have a few lines of preamble before the header row.
+  function findHeaderIndex(rows) {
+    const hint = /(date|action|title|time|type|symbol|qty|quantity|isin)/i;
+    for (let i = 0; i < Math.min(rows.length, 10); i++) {
+      const cells = rows[i].filter((c) => c.trim() !== '');
+      if (cells.length >= 4 && rows[i].some((c) => hint.test(c))) return i;
+    }
+    return 0;
+  }
+
+  function toObjects(rows) {
+    if (!rows.length) return { headers: [], records: [] };
+    const hi = findHeaderIndex(rows);
+    const headers = rows[hi].map((h) => h.trim());
+    const records = rows.slice(hi + 1).map((r) => {
+      const o = {};
+      headers.forEach((h, i) => { o[h] = (r[i] === undefined ? '' : r[i]).trim(); });
+      return o;
+    });
+    return { headers, records };
+  }
+
+  // Returns a number, or `fallback` when the cell is empty or not numeric.
+  function num(v, fallback) {
+    const fb = fallback === undefined ? 0 : fallback;
+    if (v === undefined || v === null) return fb;
+    let s = String(v).trim();
+    if (!s || s === '-' || /^n\/?a$/i.test(s)) return fb;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    s = s.replace(/[£$€\s,]/g, '').replace(/−/g, '-');
+    if (s.endsWith('-')) { neg = true; s = s.slice(0, -1); }
+    const n = Number(s);
+    if (!isFinite(n)) return fb;
+    return neg ? -n : n;
+  }
+
+  const MONTHS = {
+    jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+    jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
+  };
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function iso(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+
+  // Returns 'YYYY-MM-DD' or null. Day-first for slashed dates (UK).
+  function parseDate(s) {
+    s = String(s || '').trim();
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return iso(m[1], m[2], m[3]);
+    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
+    if (m) {
+      const y = m[3].length === 2 ? '20' + m[3] : m[3];
+      return iso(y, m[2], m[1]);
+    }
+    m = s.match(/^(\d{1,2})[ -]([A-Za-z]{3})[a-z]*[ ,-]+(\d{4})/);
+    if (m && MONTHS[m[2].toLowerCase()]) {
+      return iso(m[3], MONTHS[m[2].toLowerCase()], m[1]);
+    }
+    return null;
+  }
+
+  const Csv = { parse, toObjects, num, parseDate };
+  root.Folio = root.Folio || {};
+  root.Folio.Csv = Csv;
+  if (typeof module !== 'undefined') module.exports = Csv;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Broker CSV importers.
+ *
+ * Every parser outputs the same transaction shape:
+ *   { id, broker, account, date, ts, type, ticker, isin, name,
+ *     qty, price, amount, fees, tax, ccy }
+ *
+ * Rules shared by all brokers:
+ *   - amount is the all-in cash value in the account currency
+ *     (buys include fees, sells are net proceeds, dividends are net).
+ *   - fees and tax are informational subsets used for reporting only.
+ *   - type is one of: buy sell dividend interest deposit withdrawal fee
+ */
+(function (root) {
+  'use strict';
+  const Csv = (root.Folio && root.Folio.Csv) || require('./csv.js');
+  const { num, parseDate } = Csv;
+
+  const BROKER_LABELS = {
+    trading212: 'Trading 212',
+    freetrade: 'Freetrade',
+    ii: 'Interactive Investor',
+  };
+
+  function blank(o) {
+    return Object.assign({
+      broker: '', account: '', date: '', ts: '', type: 'other',
+      ticker: '', isin: '', name: '', qty: 0, price: 0,
+      amount: 0, fees: 0, tax: 0, ccy: 'GBP', ref: '',
+    }, o);
+  }
+
+  function pick(rec, names) {
+    for (const n of names) {
+      if (rec[n] !== undefined && rec[n] !== '') return rec[n];
+    }
+    return '';
+  }
+
+  function findHeader(headers, re) {
+    return headers.find((h) => re.test(h)) || null;
+  }
+
+  function normTs(s) {
+    return String(s || '').trim().replace(' ', 'T');
+  }
+
+  function detect(headers) {
+    const h = headers.map((x) => x.toLowerCase());
+    const has = (s) => h.some((x) => x === s || x.startsWith(s));
+    if (has('symbol') && (has('qty') || has('quantity')) &&
+        (has('market value') || has('book cost'))) return 'holdings';
+    if (has('action') && has('no. of shares')) return 'trading212';
+    if (has('title') && (has('buy / sell') || has('total amount'))) {
+      return 'freetrade';
+    }
+    if (h.includes('debit') && h.includes('credit')) return 'ii';
+    return null;
+  }
+
+  /* ---------- Trading 212 ---------- */
+
+  const T212_BENIGN = [
+    'currency conversion', 'card debit', 'card credit',
+    'spending cashback', 'cashback', 'card',
+  ];
+
+  function t212Fees(rec) {
+    let sum = 0;
+    for (const k of Object.keys(rec)) {
+      if (/^currency \(/i.test(k)) continue;
+      if (/fee|stamp duty|commission|transaction tax/i.test(k)) {
+        sum += Math.abs(num(rec[k]));
+      }
+    }
+    return sum;
+  }
+
+  // Withholding tax comes in its own currency (often USD). Convert to GBP.
+  function t212Tax(rec) {
+    const raw = Math.abs(num(rec['Withholding tax']));
+    if (!raw) return 0;
+    const c = String(rec['Currency (Withholding tax)'] || 'GBP').toUpperCase();
+    if (c === 'GBP') return raw;
+    if (c === 'GBX' || c === 'GBP ') return raw / 100;
+    const fx = num(rec['Exchange rate']);
+    if (!fx) return raw;
+    return raw * (fx < 1 ? fx : 1 / fx);
+  }
+
+  // Foreign units per 1 GBP, from rows where T212 itself converted to GBP.
+  function t212Rates(records) {
+    const out = [];
+    records.forEach((rec) => {
+      const pc = (rec['Currency (Price / share)'] || '').toUpperCase();
+      const tc = (rec['Currency (Total)'] || '').toUpperCase();
+      const fx = num(rec['Exchange rate']);
+      if (tc !== 'GBP' || !pc || pc === 'GBP' || pc === 'GBX' || !fx) return;
+      const k = Object.keys(rec).find((x) => /^time/i.test(x));
+      const t = Date.parse(normTs(rec['Time'] || (k ? rec[k] : '')));
+      if (isNaN(t)) return;
+      const isDiv = /^dividend/i.test(rec['Action'] || '');
+      out.push({ ccy: pc, t, perGBP: isDiv ? 1 / fx : fx });
+    });
+    return out;
+  }
+
+  function t212Near(rates, ccy, t) {
+    let best = null;
+    for (const r of rates) {
+      if (r.ccy !== ccy) continue;
+      if (!best || Math.abs(r.t - t) < Math.abs(best.t - t)) best = r;
+    }
+    return best ? best.perGBP : 0;
+  }
+
+  function parseT212(records) {
+    const txs = [];
+    const skipped = [];
+    const rates = t212Rates(records);
+    let converted = 0;
+    let unconverted = 0;
+    records.forEach((rec, i) => {
+      const action = (rec['Action'] || '').trim();
+      const a = action.toLowerCase();
+      let type = null;
+      if (/buy/.test(a)) type = 'buy';
+      else if (/sell/.test(a)) type = 'sell';
+      else if (/^dividend/.test(a)) type = 'dividend';
+      else if (a === 'deposit') type = 'deposit';
+      else if (a === 'withdrawal') type = 'withdrawal';
+      else if (/interest/.test(a)) type = 'interest';
+      if (!type) {
+        skipped.push({
+          row: i + 2,
+          reason: 'Not imported: ' + (action || 'empty action'),
+          benign: T212_BENIGN.includes(a),
+        });
+        return;
+      }
+      const tk = Object.keys(rec).find((k) => /^time/i.test(k));
+      const ts = normTs(rec['Time'] || (tk ? rec[tk] : ''));
+      const date = parseDate(ts);
+      if (!date) {
+        skipped.push({ row: i + 2, reason: 'Bad date', benign: false });
+        return;
+      }
+      const qty = Math.abs(num(rec['No. of shares']));
+      const price = num(rec['Price / share']);
+      let amount = Math.abs(num(rec['Total']));
+      if (!amount && qty && price) amount = qty * price;
+      let ccy = (rec['Currency (Total)'] || 'GBP').toUpperCase();
+      let fees = type === 'buy' || type === 'sell' ? t212Fees(rec) : 0;
+      let tax = t212Tax(rec);
+      let px = price;
+      if (ccy !== 'GBP' && ccy !== 'GBX') {
+        // Total is in a foreign currency: bring it back to GBP.
+        const per = t212Near(rates, ccy, Date.parse(ts));
+        if (per) {
+          amount /= per; fees /= per; tax /= per;
+          px = qty ? amount / qty : price;
+          ccy = 'GBP';
+          converted++;
+        } else {
+          unconverted++;
+        }
+      }
+      txs.push(blank({
+        date, ts, type,
+        ticker: (rec['Ticker'] || '').toUpperCase(),
+        isin: (rec['ISIN'] || '').toUpperCase(),
+        name: rec['Name'] ||
+          (a === 'dividend adjustment' ? 'Dividend tax adjustment' : ''),
+        qty, price: px, amount, fees, tax, ccy,
+        ref: rec['ID'] || '',
+      }));
+    });
+    const notes = [];
+    if (converted) notes.push(converted + ' dollar-priced rows converted to GBP at the nearest rate in your file.');
+    if (unconverted) notes.push(unconverted + ' foreign-currency rows could not be converted; treated as GBP.');
+    return { txs, skipped, notes };
+  }
+
+  /* ---------- Freetrade ---------- */
+
+  function parseFreetrade(records) {
+    const txs = [];
+    const skipped = [];
+    let sipp = false;
+    records.forEach((rec, i) => {
+      const kind = (rec['Type'] || '').toLowerCase();
+      if (kind.startsWith('sipp')) sipp = true;
+      const side = (rec['Buy / Sell'] || '').toLowerCase();
+      let type = null;
+      if (kind.includes('freeshare')) type = 'buy';
+      else if (/dividend|property|capital/.test(kind)) type = 'dividend';
+      else if (kind.includes('order')) {
+        type = side.startsWith('s') ? 'sell' : 'buy';
+      } else if (/top.?up|deposit|transfer_in/.test(kind)) type = 'deposit';
+      else if (/withdraw/.test(kind)) type = 'withdrawal';
+      else if (/interest/.test(kind)) type = 'interest';
+      else if (/subscription|fee/.test(kind)) type = 'fee';
+      if (!type) {
+        skipped.push({
+          row: i + 2,
+          reason: 'Not imported: ' + (rec['Type'] || 'empty type'),
+          benign: /statement|sipp|illustration|correspondence|lending/
+            .test(kind),
+        });
+        return;
+      }
+      const ts = normTs(rec['Timestamp']);
+      const date = parseDate(ts);
+      if (!date) {
+        skipped.push({ row: i + 2, reason: 'Bad date', benign: false });
+        return;
+      }
+      // Newer exports say "Total Amount in Account Currency".
+      const total = Math.abs(num(pick(rec, [
+        'Total Amount in Account Currency', 'Total Amount'])));
+      let qty = Math.abs(num(rec['Quantity']));
+      let amount = total;
+      let price = num(rec['Price per Share in Account Currency']);
+      let tax = 0;
+      if (type === 'dividend') {
+        qty = Math.abs(num(rec['Dividend Eligible Quantity'], qty));
+        const net = Math.abs(num(rec['Dividend Net Distribution Amount']));
+        const wht = Math.abs(num(rec['Dividend Withheld Tax Amount']));
+        // Distribution columns are in the share's currency; Total is pounds.
+        if (!amount) amount = net;
+        tax = net > 0 && total > 0 ? wht * (total / net) : wht;
+        price = 0;
+      } else if (!price && qty) {
+        price = amount / qty;
+      }
+      const fees = type === 'buy' || type === 'sell'
+        ? Math.abs(num(rec['Stamp Duty'])) +
+          Math.abs(num(rec['FX Fee Amount']))
+        : 0;
+      txs.push(blank({
+        date, ts, type,
+        account: pick(rec, ['Account Type', 'Account']),
+        ticker: (rec['Ticker'] || '').toUpperCase(),
+        isin: (rec['ISIN'] || '').toUpperCase(),
+        name: rec['Title'] || '',
+        qty, price, amount, fees, tax,
+        ccy: rec['Account Currency'] || 'GBP',
+        ref: rec['Order ID'] || '',
+      }));
+    });
+    const notes = [];
+    if (sipp) notes.push('This looks like a Freetrade SIPP, so it was filed ' +
+      'under SIPP.');
+    return { txs, skipped, notes, accountHint: sipp ? 'SIPP' : '' };
+  }
+
+  /* ---------- Interactive Investor (header-tolerant) ---------- */
+
+  function classifyII(text) {
+    const t = ' ' + text.toLowerCase() + ' ';
+    if (/^\s*(buy|bought|purchase)\b/.test(t)) return 'buy';
+    if (/^\s*(sell|sold|sale)\b/.test(t)) return 'sell';
+    if (/\b(dividend|div|distribution)\b/.test(t)) return 'dividend';
+    if (/\binterest\b/.test(t)) return 'interest';
+    if (/\b(fee|fees|charge|commission|levy|stamp)\b/.test(t)) return 'fee';
+    if (/\b(buy|bought|purchase)\b/.test(t)) return 'buy';
+    if (/\b(sell|sold|sale)\b/.test(t)) return 'sell';
+    if (/\b(withdraw|withdrawal|transfer out)\b/.test(t)) return 'withdrawal';
+    if (/\b(deposit|payment|transfer in|subscription|contribution|top.?up|bacs|received)\b/.test(t)) {
+      return 'deposit';
+    }
+    return null;
+  }
+
+  function parseII(records, headers) {
+    const H = {
+      date: findHeader(headers, /^(trade |transaction )?date$/i) ||
+        findHeader(headers, /date/i),
+      symbol: findHeader(headers, /^(symbol|ticker|epic)$/i),
+      sedol: findHeader(headers, /sedol/i),
+      isin: findHeader(headers, /isin/i),
+      name: findHeader(headers, /^(name|stock|security|investment)$/i),
+      qty: findHeader(headers, /^(quantity|qty|units|shares)$/i),
+      debit: findHeader(headers, /^debit/i),
+      credit: findHeader(headers, /^credit/i),
+      type: findHeader(headers, /(transaction )?type$/i),
+      desc: findHeader(headers, /(description|details|narrative)/i),
+      ref: findHeader(headers, /(reference|^ref)/i),
+    };
+    const txs = [];
+    const skipped = [];
+    records.forEach((rec, i) => {
+      const get = (k) => (H[k] ? rec[H[k]] || '' : '');
+      const date = parseDate(get('date'));
+      if (!date) {
+        skipped.push({ row: i + 2, reason: 'Bad or missing date', benign: true });
+        return;
+      }
+      let type = H.type ? classifyII(get('type')) : null;
+      if (!type) type = classifyII(get('desc') || get('type'));
+      if (!type) {
+        skipped.push({
+          row: i + 2,
+          reason: 'Not imported: ' + (get('desc') || get('type') || 'unknown'),
+          benign: false,
+        });
+        return;
+      }
+      const debit = Math.abs(num(get('debit')));
+      const credit = Math.abs(num(get('credit')));
+      const isOut = type === 'buy' || type === 'fee' || type === 'withdrawal';
+      const amount = isOut ? debit || credit : credit || debit;
+      const qty = Math.abs(num(get('qty')));
+      if ((type === 'buy' || type === 'sell') && !qty) {
+        skipped.push({ row: i + 2, reason: 'Trade without quantity', benign: false });
+        return;
+      }
+      const ticker = (get('symbol') || get('sedol') || '').toUpperCase();
+      txs.push(blank({
+        date, ts: date, type,
+        ticker,
+        isin: get('isin').toUpperCase(),
+        name: get('name') || get('desc'),
+        qty,
+        price: qty ? amount / qty : 0,
+        amount,
+        ref: get('ref'),
+      }));
+    });
+    return { txs, skipped };
+  }
+
+  /* ---------- Holdings snapshot (current positions, no history) ----------
+   * Columns used: Symbol, Name, Qty, Market Value £, Market Value (native
+   * currency), Book Cost. Price is Market Value £ / Qty, which avoids any
+   * pence-or-pounds confusion. Book cost in a foreign currency is converted
+   * at the implied current rate (Market Value £ / Market Value native).
+   */
+  function parseHoldings(records, headers, opts) {
+    const H = {
+      symbol: findHeader(headers, /^symbol$/i),
+      name: findHeader(headers, /^name$/i),
+      qty: findHeader(headers, /^(qty|quantity)$/i),
+      mvGbp: findHeader(headers, /^market value\s*£/i),
+      mvNative: findHeader(headers, /^market value$/i),
+      book: findHeader(headers, /^book cost$/i),
+      price: findHeader(headers, /^price$/i),
+    };
+    const day = (opts && opts.snapshotDate) ||
+      new Date().toISOString().slice(0, 10);
+    const txs = [];
+    const skipped = [];
+    const notes = [];
+    let foreign = false;
+    records.forEach((rec, i) => {
+      const get = (k) => (H[k] ? rec[H[k]] || '' : '');
+      const sym = get('symbol').trim();
+      const qty = Math.abs(num(get('qty')));
+      if (!sym || !qty) {
+        skipped.push({ row: i + 2, reason: 'Totals or blank row', benign: true });
+        return;
+      }
+      const mvG = num(get('mvGbp'));
+      const mvN = Math.abs(num(get('mvNative')));
+      const bookRaw = get('book');
+      const nonGbp = /[$€]/.test(bookRaw);
+      const fx = nonGbp && mvN > 0 && mvG > 0 ? mvG / mvN : 1;
+      if (nonGbp) foreign = true;
+      let price = mvG > 0 ? mvG / qty : 0;
+      if (!price) {
+        const raw = get('price');
+        price = num(raw) / (/p\s*$/i.test(raw) ? 100 : 1);
+      }
+      txs.push(blank({
+        date: day, ts: day + 'T23:59:59', type: 'holding',
+        ticker: sym.toUpperCase(), name: get('name'),
+        qty, price,
+        amount: Math.abs(num(bookRaw)) * fx,
+      }));
+    });
+    if (foreign) {
+      notes.push('Book cost of US holdings is converted at today\'s exchange ' +
+        'rate, so their gains are approximate.');
+    }
+    notes.push('This file has no dividend history. Import the transaction ' +
+      'history as well to see dividend income.');
+    return { txs, skipped, notes };
+  }
+
+  const PARSERS = {
+    trading212: parseT212,
+    freetrade: parseFreetrade,
+    ii: parseII,
+  };
+
+  function guessAccount(filename, given) {
+    const s = (given || '') + ' ' + (filename || '');
+    if (/\bisa\b|stocks.?(and|&)?.?shares/i.test(s)) return 'ISA';
+    if (/\bsipp\b|pension/i.test(s)) return 'SIPP';
+    if (/\bgia\b|general|invest\b/i.test(s)) return 'GIA';
+    return given || '';
+  }
+
+  function normAccount(a) {
+    const s = String(a || '');
+    if (/isa/i.test(s)) return 'ISA';
+    if (/sipp|pension/i.test(s)) return 'SIPP';
+    if (/gia|general|invest/i.test(s)) return 'GIA';
+    return s.trim();
+  }
+
+  // Give every tx a stable id so re-importing the same file adds nothing.
+  function assignIds(txs) {
+    const seen = new Map();
+    for (const t of txs) {
+      const base = [
+        t.broker, t.ts, t.type, t.isin || t.ticker || t.name,
+        t.qty, t.amount.toFixed(4), t.ref,
+      ].join('|');
+      const n = (seen.get(base) || 0) + 1;
+      seen.set(base, n);
+      t.id = n > 1 ? base + '#' + n : base;
+    }
+    return txs;
+  }
+
+  /* opts: { broker?, account?, filename? } */
+  function parseText(text, opts) {
+    const o = opts || {};
+    const { headers, records } = Csv.toObjects(Csv.parse(text));
+    const detected = detect(headers);
+    const kind = detected === 'holdings' ? 'holdings' : (o.broker || detected);
+    if (!kind || (kind !== 'holdings' && !PARSERS[kind])) {
+      return { error: 'Unrecognised file format', headers };
+    }
+    const broker = kind === 'holdings'
+      ? (BROKER_LABELS[o.broker] ? o.broker : 'ii') : kind;
+    const out = kind === 'holdings'
+      ? parseHoldings(records, headers, o) : PARSERS[kind](records, headers);
+    const fileAccount = guessAccount(o.filename, o.account) ||
+      out.accountHint || '';
+    for (const t of out.txs) {
+      t.broker = broker;
+      t.account = normAccount(t.account || fileAccount);
+    }
+    assignIds(out.txs);
+    return {
+      broker, headers, kind,
+      rows: records.length,
+      txs: out.txs,
+      skipped: out.skipped,
+      notes: out.notes || [],
+    };
+  }
+
+  const Parsers = { parseText, detect, BROKER_LABELS };
+  root.Folio = root.Folio || {};
+  root.Folio.Parsers = Parsers;
+  if (typeof module !== 'undefined') module.exports = Parsers;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Portfolio maths. Pure functions, no DOM, easy to test.
+ *
+ * Cost basis uses average cost per broker/account/instrument.
+ * Values come from user-entered prices; without one a holding is
+ * shown at cost and flagged as unvalued.
+ */
+(function (root) {
+  'use strict';
+  const DAY = 86400000;
+  const EPS = 1e-6;
+
+  const dateMs = (d) => Date.parse(d + 'T00:00:00Z');
+
+  function aliasMap(txs) {
+    const a = {};
+    for (const t of txs) {
+      if (t.isin && t.ticker) a[t.ticker.toUpperCase()] = t.isin;
+    }
+    return a;
+  }
+
+  function keyOf(t, alias) {
+    const tk = (t.ticker || '').toUpperCase();
+    return t.isin || alias[tk] || tk || (t.name || '').toUpperCase();
+  }
+
+  const ORDER = { buy: 0, deposit: 0, sell: 2 };
+  function cmp(a, b) {
+    if (a.ts !== b.ts) return a.ts < b.ts ? -1 : 1;
+    return (ORDER[a.type] === undefined ? 1 : ORDER[a.type]) -
+      (ORDER[b.type] === undefined ? 1 : ORDER[b.type]);
+  }
+
+  /* One position per broker + account + instrument. */
+  function buildPositions(txs, alias) {
+    const map = new Map();
+    const anomalies = [];
+    const sorted = txs.slice().sort(cmp);
+    // A holdings file is a snapshot. For that broker and account, its
+    // latest snapshot is the starting point and only later trades count.
+    const snapDate = new Map();
+    for (const t of txs) {
+      if (t.type !== 'holding') continue;
+      const g = t.broker + '|' + (t.account || '');
+      if (!snapDate.has(g) || t.date > snapDate.get(g)) snapDate.set(g, t.date);
+    }
+    for (const t of sorted) {
+      if (t.type !== 'buy' && t.type !== 'sell' &&
+          t.type !== 'dividend' && t.type !== 'holding') {
+        continue;
+      }
+      const sd = snapDate.get(t.broker + '|' + (t.account || ''));
+      if (t.type === 'holding' && t.date !== sd) continue;
+      if ((t.type === 'buy' || t.type === 'sell') && sd && t.date <= sd) {
+        continue;
+      }
+      const key = keyOf(t, alias);
+      if (!key) continue;
+      const id = [t.broker, t.account || '', key].join('|');
+      let p = map.get(id);
+      if (!p) {
+        p = {
+          id, key, broker: t.broker, account: t.account || '',
+          name: '', ticker: '', isin: '', qty: 0, cost: 0,
+          realised: 0, div: 0, divTax: 0, firstDate: t.date,
+          snapPrice: 0, snapDate: '', lastPrice: 0, lastDate: '',
+        };
+        map.set(id, p);
+      }
+      if (t.name) p.name = t.name;
+      if (t.ticker) p.ticker = t.ticker;
+      if (t.isin) p.isin = t.isin;
+      if (t.type === 'holding') {
+        p.qty = t.qty;
+        p.cost = t.amount;
+        p.firstDate = '1970-01-01';
+        if (t.price > 0) { p.snapPrice = t.price; p.snapDate = t.date; }
+      } else if (t.type === 'buy') {
+        p.qty += t.qty;
+        p.cost += t.amount;
+      } else if (t.type === 'sell') {
+        const q = Math.min(t.qty, p.qty);
+        if (t.qty > p.qty + EPS) {
+          anomalies.push({
+            date: t.date, name: t.name || key, broker: t.broker,
+            msg: 'Sold more than the file shows you bought (often shares ' +
+              'transferred in from elsewhere)',
+          });
+        }
+        const avg = p.qty > EPS ? p.cost / p.qty : 0;
+        const proceeds = t.qty > 0 ? t.amount * (q / t.qty) : 0;
+        p.realised += proceeds - avg * q;
+        p.cost -= avg * q;
+        p.qty -= q;
+      } else {
+        p.div += t.amount;
+        p.divTax += t.tax;
+      }
+      if ((t.type === 'buy' || t.type === 'sell') && t.qty > 0 &&
+          t.amount > 0) {
+        p.lastPrice = t.amount / t.qty;
+        p.lastDate = t.date;
+      }
+      if (p.qty < EPS) { p.qty = 0; p.cost = 0; }
+    }
+    return { positions: Array.from(map.values()), anomalies };
+  }
+
+  const TYPE_LABEL = {
+    stock: 'Individual shares',
+    fund: 'ETFs and funds',
+    trust: 'Investment trusts',
+    reit: 'Property (REITs)',
+    bond: 'Bonds and gilts',
+  };
+  const TYPES = ['stock', 'fund', 'trust', 'reit', 'bond'];
+
+  /* Brokers' files carry no instrument type, so this is a best guess from
+   * the name and ISIN. The user can override any holding. */
+  function guessType(h) {
+    const name = (h.name || '').toLowerCase();
+    const isin = (h.isin || '').toUpperCase();
+    const bondWords = /\b(bond|bonds|gilt|gilts|treasury|treasuries|fixed income|loan stock|debenture)\b/;
+    if (bondWords.test(name)) return 'bond';
+    const isFundName = /\b(etf|etfs|etc|ucits|index|fund|funds)\b/.test(name);
+    if (/\breits?\b/.test(name)) return 'reit';
+    if (!isFundName && /\b(real estate|properties|property)\b/.test(name)) {
+      return 'reit';
+    }
+    if (/\b(ord|ordinary|trust)\b/.test(name)) return 'trust';
+    if (/^(IE|LU)/.test(isin)) return 'fund';
+    const fundWords = /\b(etf|etfs|etc|ucits|index|fund|funds|acc|accumulation|dist|distributing|gbp|usd|eur|ishares|vanguard|spdr|xtrackers|lyxor|amundi|wisdomtree)\b/;
+    if (fundWords.test(name)) return 'fund';
+    return 'stock';
+  }
+
+  function aggregate(positions, prices, types) {
+    const map = new Map();
+    for (const p of positions) {
+      if (p.qty <= 0) continue;
+      let h = map.get(p.key);
+      if (!h) {
+        h = {
+          key: p.key, name: '', ticker: '', isin: '',
+          qty: 0, cost: 0, brokers: [], firstDate: p.firstDate,
+          snapPrice: 0, snapDate: '', lastPrice: 0, lastDate: '',
+        };
+        map.set(p.key, h);
+      }
+      if (p.lastPrice && p.lastDate >= h.lastDate) {
+        h.lastPrice = p.lastPrice;
+        h.lastDate = p.lastDate;
+      }
+      if (p.snapPrice && p.snapDate >= h.snapDate) {
+        h.snapPrice = p.snapPrice;
+        h.snapDate = p.snapDate;
+      }
+      if (p.name.length > h.name.length) h.name = p.name;
+      h.ticker = h.ticker || p.ticker;
+      h.isin = h.isin || p.isin;
+      h.qty += p.qty;
+      h.cost += p.cost;
+      if (p.firstDate < h.firstDate) h.firstDate = p.firstDate;
+      h.brokers.push({
+        broker: p.broker, account: p.account, qty: p.qty, cost: p.cost,
+      });
+    }
+    const list = Array.from(map.values());
+    let total = 0;
+    for (const h of list) {
+      const own = prices && prices[h.key] > 0 ? prices[h.key] : 0;
+      const px = own || h.snapPrice || h.lastPrice;
+      h.priceSource = own ? 'you' : h.snapPrice ? 'file'
+        : h.lastPrice ? 'trade' : '';
+      h.userPrice = own;
+      h.guess = guessType(h);
+      h.typeAuto = !(types && types[h.key]);
+      h.type = h.typeAuto ? h.guess : types[h.key];
+      h.price = px;
+      h.valued = px > 0;
+      h.value = h.valued ? h.qty * px : h.cost;
+      h.pl = h.value - h.cost;
+      h.plPct = h.cost > 0 ? h.pl / h.cost : 0;
+      total += h.value;
+    }
+    for (const h of list) h.weight = total > 0 ? h.value / total : 0;
+    list.sort((a, b) => b.value - a.value);
+    return { list, total };
+  }
+
+  function monthKey(d) { return d.slice(0, 7); }
+
+  function lastMonths(now, n) {
+    const out = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const d = new Date(Date.UTC(
+        now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+      out.push(d.toISOString().slice(0, 7));
+    }
+    return out;
+  }
+
+  function dividendStats(txs, alias, open, now) {
+    const nowMs = now.getTime();
+    const from = nowMs - 365 * DAY;
+    const divs = txs.filter((t) => t.type === 'dividend');
+    const months = lastMonths(now, 12);
+    const monthly = months.map((m) => ({ m, v: 0 }));
+    const idx = {};
+    months.forEach((m, i) => { idx[m] = i; });
+    const byKey = new Map();
+    const byYear = {};
+    const expected = new Array(12).fill(0);
+    let ttm = 0;
+    let taxTtm = 0;
+    for (const t of divs) {
+      const y = t.date.slice(0, 4);
+      byYear[y] = (byYear[y] || 0) + t.amount;
+      const ms = dateMs(t.date);
+      if (ms <= from || ms > nowMs) continue;
+      ttm += t.amount;
+      taxTtm += t.tax;
+      const mi = idx[monthKey(t.date)];
+      if (mi !== undefined) monthly[mi].v += t.amount;
+      const key = keyOf(t, alias);
+      let r = byKey.get(key);
+      if (!r) {
+        r = { key, name: '', ttm: 0, payments: 0, months: new Set() };
+        byKey.set(key, r);
+      }
+      if (t.name.length > r.name.length) r.name = t.name;
+      r.ttm += t.amount;
+      r.payments += 1;
+      r.months.add(Number(t.date.slice(5, 7)) - 1);
+      if (open.has(key)) expected[Number(t.date.slice(5, 7)) - 1] += t.amount;
+    }
+    let forwardAnnual = 0;
+    const holdings = [];
+    for (const r of byKey.values()) {
+      const isOpen = open.has(r.key);
+      if (isOpen) forwardAnnual += r.ttm;
+      holdings.push({
+        key: r.key, name: r.name, ttm: r.ttm, payments: r.payments,
+        months: Array.from(r.months).sort((a, b) => a - b), open: isOpen,
+      });
+    }
+    holdings.sort((a, b) => b.ttm - a.ttm);
+    // Next 12 calendar months, starting next month, from last year's pattern.
+    const startMonth = now.getUTCMonth() + 1;
+    const calendar = [];
+    for (let i = 0; i < 12; i++) {
+      const mi = (startMonth + i) % 12;
+      const d = new Date(Date.UTC(now.getUTCFullYear(), startMonth + i, 1));
+      calendar.push({ m: d.toISOString().slice(0, 7), v: expected[mi] });
+    }
+    const years = Object.keys(byYear).sort()
+      .map((y) => ({ y, v: byYear[y] }));
+    return {
+      ttm, taxTtm, monthly, calendar, years, holdings,
+      forwardAnnual, forwardMonthly: forwardAnnual / 12,
+      recent: divs.slice().sort(cmp).reverse().slice(0, 12),
+    };
+  }
+
+  function sumBy(list, keyFn, valFn) {
+    const m = new Map();
+    for (const x of list) {
+      const k = keyFn(x);
+      m.set(k, (m.get(k) || 0) + valFn(x));
+    }
+    return m;
+  }
+
+  /* Main entry. settings: { prices: {key: price} }. */
+  function analyse(txs, settings, now) {
+    const s = settings || {};
+    const when = now || new Date();
+    const alias = aliasMap(txs);
+    const { positions, anomalies } = buildPositions(txs, alias);
+    const agg = aggregate(positions, s.prices || {}, s.types || {});
+    const open = new Set(agg.list.map((h) => h.key));
+
+    const sum = (type, f) => txs
+      .filter((t) => t.type === type)
+      .reduce((a, t) => a + (f ? f(t) : t.amount), 0);
+    const realised = positions.reduce((a, p) => a + p.realised, 0);
+    const cost = agg.list.reduce((a, h) => a + h.cost, 0);
+    const unvalued = agg.list.filter((h) => !h.valued).length;
+    const dividends = sum('dividend');
+    const interest = sum('interest');
+    const unrealised = agg.total - cost;
+
+    // Allocation by broker + account, valued as above.
+    const brokerVal = new Map();
+    for (const p of positions) {
+      if (p.qty <= 0) continue;
+      const h = agg.list.find((x) => x.key === p.key);
+      const share = h && h.cost > 0 ? p.cost / h.cost : 0;
+      const k = p.broker + '|' + p.account;
+      brokerVal.set(k, (brokerVal.get(k) || 0) +
+        (h ? h.value * share : 0));
+    }
+    const allocation = Array.from(brokerVal, ([k, value]) => {
+      const parts = k.split('|');
+      return { broker: parts[0], account: parts[1], value };
+    }).sort((a, b) => b.value - a.value);
+
+    const mix = TYPES.map((type) => {
+      const items = agg.list.filter((h) => h.type === type);
+      const value = items.reduce((a, h) => a + h.value, 0);
+      return {
+        type, label: TYPE_LABEL[type], count: items.length, value,
+        frac: agg.total > 0 ? value / agg.total : 0,
+      };
+    });
+
+    const w = agg.list.map((h) => h.weight);
+    const hhi = w.reduce((a, x) => a + x * x, 0);
+    const concentration = {
+      top1: w[0] || 0,
+      top5: w.slice(0, 5).reduce((a, x) => a + x, 0),
+      effectiveN: hhi > 0 ? 1 / hhi : 0,
+    };
+
+    const feeRows = txs.filter((t) => t.fees || t.tax || t.type === 'fee');
+    const feeMap = sumBy(feeRows, (t) => t.broker,
+      (t) => t.fees + (t.type === 'fee' ? t.amount : 0));
+    const taxMap = sumBy(feeRows, (t) => t.broker, (t) => t.tax);
+    const fees = Array.from(feeMap, ([broker, v]) => ({
+      broker, fees: v, tax: taxMap.get(broker) || 0,
+    }));
+
+    const div = dividendStats(txs, alias, open, when);
+    const firstYearAgo = when.getTime() - 365 * DAY;
+    const partial = agg.list.filter(
+      (h) => dateMs(h.firstDate) > firstYearAgo).length;
+
+    return {
+      holdings: agg.list,
+      positions,
+      snapshotDate: agg.list.reduce(
+        (a, h) => (h.snapDate > a ? h.snapDate : a), ''),
+      anomalies,
+      totals: {
+        value: agg.total, cost, unrealised, realised, dividends,
+        interest, unvalued,
+        estimated: agg.list.filter((h) => h.priceSource === 'trade').length,
+        deposits: sum('deposit'), withdrawals: sum('withdrawal'),
+        totalReturn: unrealised + realised + dividends + interest,
+      },
+      allocation,
+      mix,
+      concentration,
+      overlap: agg.list.filter((h) => h.brokers.length > 1),
+      fees,
+      dividends: Object.assign(div, { partialHoldings: partial }),
+      txCount: txs.length,
+    };
+  }
+
+  const Analysis = { analyse, keyOf, aliasMap, guessType, TYPE_LABEL, TYPES };
+  root.Folio = root.Folio || {};
+  root.Folio.Analysis = Analysis;
+  if (typeof module !== 'undefined') module.exports = Analysis;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Trading 212 public API (read-only use). Browser fetch, no server.
+ * Auth: HTTP Basic, key as username and secret as password.
+ * Pure mapping functions are kept apart from fetching so they can be tested.
+ */
+(function (root) {
+  'use strict';
+
+  const BASE = 'https://live.trading212.com';
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const n = (v) => (typeof v === 'number' ? v : parseFloat(v) || 0);
+
+  // "AAPL_US_EQ" -> AAPL, "JEQPl_EQ" -> JEQP (lowercase l marks London).
+  function cleanTicker(t) {
+    let s = String(t || '').split('_')[0];
+    if (/^[A-Z0-9]{2,}l$/.test(s)) s = s.slice(0, -1);
+    return s.toUpperCase();
+  }
+
+  const inst = (x) => (x && typeof x.instrument === 'object' && x.instrument) || {};
+
+  function dayOf(iso) {
+    return String(iso || '').slice(0, 10);
+  }
+
+  /* Open positions -> one 'holding' snapshot row each, in GBP. */
+  function positionsToTxs(list, account, today) {
+    const out = [];
+    (list || []).forEach((p) => {
+      const q = n(p.quantity);
+      if (!q) return;
+      const i = p.instrument || {};
+      const w = p.walletImpact || {};
+      const value = n(w.currentValue);
+      const cost = n(w.totalCost);
+      out.push({
+        broker: 'trading212', account, date: today, ts: today + 'T23:59:59',
+        type: 'holding', ticker: cleanTicker(i.ticker || p.ticker),
+        isin: (i.isin || '').toUpperCase(), name: i.name || '',
+        qty: q, price: value > 0 ? value / q : 0,
+        amount: cost, fees: 0, tax: 0, ccy: 'GBP', ref: '',
+      });
+    });
+    return out;
+  }
+
+  /* Paid dividends -> dividend rows. `existing` is the stored list: a payment
+   * already present from a CSV (same account, ticker and day) is skipped. */
+  function dividendsToTxs(items, account, existing) {
+    const have = new Set();
+    (existing || []).forEach((t) => {
+      if (t.broker === 'trading212' && t.type === 'dividend' &&
+          (t.account || '') === account) {
+        have.add(t.date + '|' + (t.ticker || '').toUpperCase());
+        if (t.isin) have.add(t.date + '|' + t.isin);
+      }
+    });
+    const out = [];
+    let dup = 0;
+    (items || []).forEach((d) => {
+      const i = inst(d);
+      const ts = String(d.paidOn || '').replace(/Z$/, '').slice(0, 19);
+      const date = dayOf(ts);
+      const amount = Math.abs(n(d.amount));
+      if (!date || !amount) return;
+      const ticker = cleanTicker(i.ticker || d.ticker);
+      const isin = (i.isin || '').toUpperCase();
+      if (have.has(date + '|' + ticker) || (isin && have.has(date + '|' + isin))) {
+        dup++;
+        return;
+      }
+      out.push({
+        broker: 'trading212', account, date, ts, type: 'dividend',
+        ticker, isin, name: i.name || '', qty: n(d.quantity),
+        price: n(d.grossAmountPerShare), amount, fees: 0, tax: 0,
+        ccy: 'GBP', ref: String(d.reference || ''),
+      });
+    });
+    return { txs: out, dup };
+  }
+
+  function assignIds(txs) {
+    const seen = new Map();
+    txs.forEach((t) => {
+      const base = [t.broker, t.account, t.ts, t.type,
+        t.isin || t.ticker || t.name, t.qty, t.amount.toFixed(4), t.ref].join('|');
+      const k = (seen.get(base) || 0) + 1;
+      seen.set(base, k);
+      t.id = 'api|' + (k > 1 ? base + '#' + k : base);
+    });
+    return txs;
+  }
+
+  /* ---------- network ---------- */
+
+  function authHeader(key, secret) {
+    return 'Basic ' + btoa(String(key).trim() + ':' + String(secret).trim());
+  }
+
+  async function get(path, auth, tries) {
+    let res;
+    try {
+      res = await fetch(BASE + path, { headers: { Authorization: auth } });
+    } catch (e) {
+      const err = new Error('blocked');
+      err.kind = 'network';
+      throw err;
+    }
+    if (res.status === 429 && (tries || 0) < 3) {
+      await sleep(8000);
+      return get(path, auth, (tries || 0) + 1);
+    }
+    if (!res.ok) {
+      const err = new Error('http ' + res.status);
+      err.kind = 'http';
+      err.status = res.status;
+      throw err;
+    }
+    return res.json();
+  }
+
+  async function fetchAll(key, secret, progress) {
+    const auth = authHeader(key, secret);
+    if (progress) progress('Reading positions…');
+    const positions = await get('/api/v0/equity/positions', auth);
+    const items = [];
+    let path = '/api/v0/equity/history/dividends?limit=50';
+    let pages = 0;
+    while (path && pages < 80) {
+      await sleep(3200);
+      if (progress) progress('Reading dividends, page ' + (pages + 1) + '…');
+      const page = await get(path, auth);
+      (page.items || []).forEach((x) => items.push(x));
+      path = page.nextPagePath || null;
+      pages++;
+    }
+    return { positions, dividends: items };
+  }
+
+  function explain(e) {
+    if (e.kind === 'network') {
+      return 'Trading 212 did not answer. Either this browser is not ' +
+        'allowed to call it directly, or you are offline. Nothing was changed.';
+    }
+    if (e.status === 401) return 'Trading 212 rejected the key or secret.';
+    if (e.status === 403) {
+      return 'The key is missing a permission. Tick portfolio and history ' +
+        'dividends when you create it.';
+    }
+    return 'Trading 212 returned an error (' + e.status + ').';
+  }
+
+  const T212Api = {
+    cleanTicker, positionsToTxs, dividendsToTxs, assignIds,
+    fetchAll, explain, authHeader,
+  };
+  root.Folio = root.Folio || {};
+  root.Folio.T212Api = T212Api;
+  if (typeof module !== 'undefined') module.exports = T212Api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Benchmark comparison: "what if the same cash had gone into the index?"
+ * Replays your dated buys and sells as index purchases and sales.
+ */
+(function (root) {
+  'use strict';
+
+  const DEFAULTS = [
+    { id: 'allshare', name: 'FTSE All-Share', ticker: '^ftas', yield: 0.035 },
+    { id: 'ftse100', name: 'FTSE 100', ticker: 'cukx.uk', yield: 0 },
+    { id: 'sp500', name: 'S&P 500', ticker: 'vuag.uk', yield: 0 },
+    { id: 'world', name: 'MSCI World', ticker: 'swda.uk', yield: 0 },
+    { id: 'em', name: 'Emerging markets', ticker: 'emim.uk', yield: 0 },
+  ];
+
+  const DAY = 86400000;
+  const ms = (d) => Date.parse(d + 'T00:00:00Z');
+
+  // Date,Open,High,Low,Close,... (Stooq or Yahoo). Adj Close wins if present.
+  function parseSeries(text) {
+    const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/)
+      .filter((l) => l.trim());
+    if (lines.length < 2) return [];
+    const head = lines[0].split(',').map((h) => h.trim().toLowerCase());
+    const di = head.findIndex((h) => h === 'date');
+    let ci = head.findIndex((h) => h === 'adj close' || h === 'adj_close');
+    if (ci < 0) ci = head.findIndex((h) => h === 'close' || h === 'price');
+    if (di < 0 || ci < 0) return [];
+    const out = [];
+    for (let i = 1; i < lines.length; i++) {
+      const c = lines[i].split(',');
+      const d = (c[di] || '').trim().slice(0, 10);
+      const v = parseFloat((c[ci] || '').replace(/"/g, ''));
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && v > 0) out.push([d, v]);
+    }
+    out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    return out;
+  }
+
+  // Price-only series: add an assumed dividend yield, compounded daily.
+  function withYield(series, y) {
+    if (!y || !series.length) return series;
+    const t0 = ms(series[0][0]);
+    return series.map(([d, v]) => [d, v * Math.pow(1 + y, (ms(d) - t0) / (365 * DAY))]);
+  }
+
+  function priceOn(series, date) {
+    let lo = 0;
+    let hi = series.length - 1;
+    if (!series.length) return 0;
+    if (date <= series[0][0]) return series[0][1];
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (series[mid][0] <= date) lo = mid; else hi = mid - 1;
+    }
+    return series[lo][1];
+  }
+
+  /* Cash flows from your transactions. Mirrors Analysis: a holdings snapshot
+   * is the starting point and earlier trades for that account are ignored. */
+  function flowsOf(txs) {
+    const snap = new Map();
+    txs.forEach((t) => {
+      if (t.type !== 'holding') return;
+      const g = t.broker + '|' + (t.account || '');
+      if (!snap.has(g) || t.date > snap.get(g)) snap.set(g, t.date);
+    });
+    const flows = [];
+    const divs = [];
+    txs.forEach((t) => {
+      const sd = snap.get(t.broker + '|' + (t.account || ''));
+      if (t.type === 'holding') {
+        if (t.date !== sd) return;
+        const v = t.price > 0 ? t.qty * t.price : t.amount;
+        if (v > 0) flows.push({ date: t.date, amt: v });
+      } else if (t.type === 'buy' || t.type === 'sell') {
+        if (sd && t.date <= sd) return;
+        if (t.amount > 0) flows.push({ date: t.date, amt: t.type === 'buy' ? t.amount : -t.amount });
+      } else if (t.type === 'dividend') {
+        divs.push({ date: t.date, amt: t.amount });
+      }
+    });
+    flows.sort((a, b) => (a.date < b.date ? -1 : 1));
+    return { flows, divs };
+  }
+
+  function xirr(cfs) {
+    // cfs: [{t(ms), amt}] with money in as negative.
+    if (cfs.length < 2) return null;
+    const t0 = cfs[0].t;
+    const f = (r) => cfs.reduce((s, c) =>
+      s + c.amt / Math.pow(1 + r, (c.t - t0) / (365 * DAY)), 0);
+    let lo = -0.95;
+    let hi = 5;
+    if (f(lo) * f(hi) > 0) return null;
+    for (let i = 0; i < 100; i++) {
+      const mid = (lo + hi) / 2;
+      if (f(lo) * f(mid) <= 0) hi = mid; else lo = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  /* txs: this view's transactions. series: total-return series.
+   * actualValue: your current portfolio value. today: 'YYYY-MM-DD'. */
+  function compare(txs, series, actualValue, today) {
+    const { flows, divs } = flowsOf(txs);
+    if (!flows.length || !series.length) return null;
+    const start = flows[0].date;
+    let shares = 0;
+    let clamped = 0;
+    const last = series[series.length - 1][1];
+    const lastDate = series[series.length - 1][0];
+    const idxCfs = [];
+    const myCfs = [];
+    let invested = 0;
+    flows.forEach((f) => {
+      const p = priceOn(series, f.date);
+      const t = ms(f.date);
+      if (f.amt > 0) {
+        shares += f.amt / p;
+        invested += f.amt;
+        idxCfs.push({ t, amt: -f.amt });
+        myCfs.push({ t, amt: -f.amt });
+      } else {
+        let want = -f.amt / p;
+        if (want > shares) { want = shares; clamped++; }
+        shares -= want;
+        idxCfs.push({ t, amt: want * p });
+        myCfs.push({ t, amt: -f.amt });
+      }
+    });
+    const dv = divs.filter((d) => d.date >= start);
+    const divTotal = dv.reduce((s, d) => s + d.amt, 0);
+    dv.forEach((d) => myCfs.push({ t: ms(d.date), amt: d.amt }));
+    const pot = shares * last;
+    const actual = actualValue + divTotal;
+    const end = ms(today);
+    idxCfs.push({ t: end, amt: pot });
+    myCfs.push({ t: end, amt: actualValue });
+    idxCfs.sort((a, b) => a.t - b.t);
+    myCfs.sort((a, b) => a.t - b.t);
+    const years = (end - ms(start)) / (365 * DAY);
+    return {
+      start, years, invested, pot, actual, gap: actual - pot,
+      divTotal, clamped, lastDate,
+      seriesStart: series[0][0],
+      earlyFlows: flows.filter((f) => f.date < series[0][0]).length,
+      stale: (end - ms(lastDate)) / DAY > 10,
+      xMine: years >= 1 ? xirr(myCfs) : null,
+      xIdx: years >= 1 ? xirr(idxCfs) : null,
+    };
+  }
+
+  async function fetchStooq(ticker) {
+    let res;
+    try {
+      res = await fetch('https://stooq.com/q/d/l/?i=d&s=' + encodeURIComponent(ticker));
+    } catch (e) {
+      const err = new Error('blocked');
+      err.kind = 'network';
+      throw err;
+    }
+    if (!res.ok) throw new Error('http ' + res.status);
+    const rows = parseSeries(await res.text());
+    if (!rows.length) throw new Error('empty');
+    return rows;
+  }
+
+  const Bench = { DEFAULTS, parseSeries, withYield, priceOn, flowsOf, xirr, compare, fetchStooq };
+  root.Folio = root.Folio || {};
+  root.Folio.Bench = Bench;
+  if (typeof module !== 'undefined') module.exports = Bench;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Local storage in IndexedDB. Falls back to memory if unavailable. */
+(function (root) {
+  'use strict';
+  const DB_NAME = 'folio';
+  let dbPromise = null;
+  const mem = { txs: new Map(), kv: new Map() };
+  const Store = { memoryOnly: false };
+
+  function open() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      if (!root.indexedDB) { reject(new Error('IndexedDB missing')); return; }
+      const rq = root.indexedDB.open(DB_NAME, 1);
+      rq.onupgradeneeded = () => {
+        const db = rq.result;
+        db.createObjectStore('txs', { keyPath: 'id' });
+        db.createObjectStore('kv', { keyPath: 'key' });
+      };
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    });
+    return dbPromise;
+  }
+
+  function run(store, mode, fn) {
+    return open().then((db) => new Promise((resolve, reject) => {
+      const t = db.transaction(store, mode);
+      const req = fn(t.objectStore(store));
+      t.oncomplete = () => resolve(req ? req.result : undefined);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error);
+    }));
+  }
+
+  // Wrap an operation: on any IndexedDB failure switch to memory mode.
+  async function guard(real, fallback) {
+    if (!Store.memoryOnly) {
+      try { return await real(); } catch (e) { Store.memoryOnly = true; }
+    }
+    return fallback();
+  }
+
+  Store.allTxs = () => guard(
+    () => run('txs', 'readonly', (s) => s.getAll()),
+    () => Array.from(mem.txs.values()));
+
+  Store.addTxs = async function (list) {
+    const have = await guard(
+      () => run('txs', 'readonly', (s) => s.getAllKeys()),
+      () => Array.from(mem.txs.keys()));
+    const seen = new Set(have);
+    const fresh = list.filter((t) => !seen.has(t.id));
+    if (!fresh.length) return 0;
+    await guard(
+      () => open().then((db) => new Promise((resolve, reject) => {
+        const t = db.transaction('txs', 'readwrite');
+        const s = t.objectStore('txs');
+        fresh.forEach((x) => s.put(x));
+        t.oncomplete = () => resolve();
+        t.onerror = () => reject(t.error);
+      })),
+      () => { fresh.forEach((x) => mem.txs.set(x.id, x)); });
+    return fresh.length;
+  };
+
+  // Overwrite existing rows (used when renaming a portfolio).
+  Store.putTxs = async function (list) {
+    if (!list.length) return;
+    await guard(
+      () => open().then((db) => new Promise((resolve, reject) => {
+        const t = db.transaction('txs', 'readwrite');
+        const s = t.objectStore('txs');
+        list.forEach((x) => s.put(x));
+        t.oncomplete = () => resolve();
+        t.onerror = () => reject(t.error);
+      })),
+      () => { list.forEach((x) => mem.txs.set(x.id, x)); });
+  };
+
+  // Remove rows by id (used to replace a same-day holdings snapshot).
+  Store.deleteTxs = async function (ids) {
+    if (!ids.length) return;
+    await guard(
+      () => open().then((db) => new Promise((resolve, reject) => {
+        const t = db.transaction('txs', 'readwrite');
+        const s = t.objectStore('txs');
+        ids.forEach((id) => s.delete(id));
+        t.oncomplete = () => resolve();
+        t.onerror = () => reject(t.error);
+      })),
+      () => { ids.forEach((id) => mem.txs.delete(id)); });
+  };
+
+  Store.clearAll = () => guard(
+    () => open().then((db) => new Promise((resolve, reject) => {
+      const t = db.transaction(['txs', 'kv'], 'readwrite');
+      t.objectStore('txs').clear();
+      t.objectStore('kv').clear();
+      t.oncomplete = () => resolve();
+      t.onerror = () => reject(t.error);
+    })),
+    () => { mem.txs.clear(); mem.kv.clear(); });
+
+  Store.getKV = (key) => guard(
+    () => run('kv', 'readonly', (s) => s.get(key))
+      .then((r) => (r ? r.value : undefined)),
+    () => mem.kv.get(key));
+
+  Store.setKV = (key, value) => guard(
+    () => run('kv', 'readwrite', (s) => s.put({ key, value })),
+    () => { mem.kv.set(key, value); });
+
+  Store.persist = async function () {
+    try {
+      if (root.navigator.storage && root.navigator.storage.persist) {
+        return await root.navigator.storage.persist();
+      }
+    } catch (e) { /* ignore */ }
+    return false;
+  };
+
+  root.Folio = root.Folio || {};
+  root.Folio.Store = Store;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Tiny chart helpers that return HTML/SVG strings. */
+(function (root) {
+  'use strict';
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+
+  function niceMax(v) {
+    if (v <= 0) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    const f = v / p;
+    const n = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+    return n * p;
+  }
+
+  function compact(n) {
+    if (n >= 1000) return '£' + (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k';
+    return '£' + (n >= 10 ? n.toFixed(0) : n.toFixed(n % 1 ? 1 : 0));
+  }
+
+  function monthName(m) { return MON[Number(m.slice(5, 7)) - 1]; }
+
+  // Bar with rounded top corners, flat on the baseline.
+  function barPath(x, y, w, h, r) {
+    const rr = Math.min(r, h, w / 2);
+    return 'M' + x + ',' + (y + h) + 'V' + (y + rr) +
+      'Q' + x + ',' + y + ' ' + (x + rr) + ',' + y +
+      'H' + (x + w - rr) +
+      'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + rr) +
+      'V' + (y + h) + 'Z';
+  }
+
+  /* data: [{m:'2026-01', v:12.3}], opts: {fmt, target, label} */
+  function monthlyBars(data, opts) {
+    const o = opts || {};
+    const fmt = o.fmt || ((n) => '£' + n.toFixed(2));
+    const W = 360, H = 210, L = 42, R = 8, T = 14, B = 28;
+    const pw = W - L - R, ph = H - T - B;
+    const top = Math.max.apply(null, data.map((d) => d.v)
+      .concat([o.target || 0]));
+    const max = niceMax(top * 1.05);
+    const y = (v) => T + ph * (1 - v / max);
+    const band = pw / data.length;
+    const bw = Math.min(band * 0.62, 28);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" ' +
+      'role="img" aria-label="' + esc(o.label || 'Monthly chart') + '">';
+    for (let i = 0; i <= 4; i++) {
+      const gv = (max / 4) * i;
+      const gy = y(gv);
+      s += '<line class="grid" x1="' + L + '" x2="' + (W - R) +
+        '" y1="' + gy + '" y2="' + gy + '"/>';
+      s += '<text class="ax" x="' + (L - 6) + '" y="' + (gy + 4) +
+        '" text-anchor="end">' + compact(gv) + '</text>';
+    }
+    data.forEach((d, i) => {
+      const x0 = L + band * i;
+      const bx = x0 + (band - bw) / 2;
+      const h = ph * (d.v / max);
+      const label = monthName(d.m) + ' ' + d.m.slice(0, 4) + ': ' + fmt(d.v);
+      if (d.v > 0) {
+        s += '<path class="bar" d="' + barPath(bx, y(d.v), bw, h, 4) + '"/>';
+      }
+      s += '<text class="ax" x="' + (x0 + band / 2) + '" y="' + (H - 9) +
+        '" text-anchor="middle">' + monthName(d.m) + '</text>';
+      s += '<rect class="hit" x="' + x0 + '" y="' + T + '" width="' + band +
+        '" height="' + (ph + B) + '" data-tip="' + esc(label) + '"/>';
+    });
+    if (o.target > 0) {
+      const ty = y(o.target);
+      s += '<line class="target" x1="' + L + '" x2="' + (W - R) +
+        '" y1="' + ty + '" y2="' + ty + '"/>';
+      s += '<text class="ax tl" x="' + (W - R) + '" y="' + (ty - 5) +
+        '" text-anchor="end">Target ' + compact(o.target) + '</text>';
+    }
+    return s + '</svg>';
+  }
+
+  /* items: [{label, right, frac (0-1), color, tip, sub}] */
+  function hbars(items) {
+    const rows = items.map((it) => {
+      const pct = Math.max(0, Math.min(100, (it.frac || 0) * 100));
+      return '<div class="hb-row"' +
+        (it.tip ? ' data-tip="' + esc(it.tip) + '"' : '') + '>' +
+        '<div class="hb-top"><span class="hb-l">' + esc(it.label) +
+        (it.sub ? ' <small>' + esc(it.sub) + '</small>' : '') + '</span>' +
+        '<span class="hb-v">' + esc(it.right) + '</span></div>' +
+        '<div class="hb-track"><div class="hb-fill" style="width:' + pct +
+        '%;background:' + (it.color || 'var(--s1)') + '"></div></div></div>';
+    });
+    return '<div class="hb">' + rows.join('') + '</div>';
+  }
+
+  // 12 little boxes, filled for months in which a dividend was paid.
+  function monthChips(months) {
+    const set = new Set(months);
+    const letters = 'JFMAMJJASOND';
+    let s = '<span class="chips" aria-label="Months paid: ' +
+      months.map((m) => MON[m]).join(', ') + '">';
+    for (let i = 0; i < 12; i++) {
+      s += '<i class="' + (set.has(i) ? 'on' : '') + '">' + letters[i] + '</i>';
+    }
+    return s + '</span>';
+  }
+
+  const Charts = { monthlyBars, hbars, monthChips, esc, monthName, MON };
+  root.Folio = root.Folio || {};
+  root.Folio.Charts = Charts;
+  if (typeof module !== 'undefined') module.exports = Charts;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Folio UI. Everything runs in the browser; nothing is uploaded. */
+(function () {
+  'use strict';
+  const F = window.Folio;
+  const { Parsers, Analysis, Store, Charts, T212Api, Bench } = F;
+  const esc = Charts.esc;
+  const $ = (sel) => document.querySelector(sel);
+  const BROKER = Parsers.BROKER_LABELS;
+  const BROKER_COLOR = {
+    trading212: 'var(--s1)', freetrade: 'var(--s2)', ii: 'var(--s3)',
+  };
+  const TYPE_COLOR = {
+    stock: 'var(--s5)', fund: 'var(--s6)', trust: 'var(--s7)',
+    reit: 'var(--s1)', bond: 'var(--s4)',
+  };
+  const TYPE_SHORT = {
+    stock: 'Share', fund: 'Fund', trust: 'Trust', reit: 'REIT', bond: 'Bond',
+  };
+  const TYPE_LABEL = Analysis.TYPE_LABEL;
+  const TABS = [
+    ['overview', 'Overview'], ['dividends', 'Dividends'],
+    ['holdings', 'Holdings'], ['compare', 'Compare'], ['import', 'Import'],
+  ];
+
+  const state = {
+    tab: 'overview',
+    txs: [],
+    settings: { prices: {}, target: 0, types: {}, view: null },
+    r: null,
+    log: [],
+    opts: { broker: '', account: '', portfolio: '', fresh: false },
+    sync: { account: 'ISA', busy: false, msg: '', bad: false, remember: false },
+    creds: {},
+    bench: { cfg: null, data: {}, msg: '', bad: false, busy: false },
+    confirmClear: false,
+  };
+
+  /* ---------- formatting ---------- */
+
+  function gbp(n, dec) {
+    const d = dec === undefined ? (Math.abs(n) >= 1000 ? 0 : 2) : dec;
+    return (n < 0 ? '-' : '') + '£' + Math.abs(n).toLocaleString('en-GB', {
+      minimumFractionDigits: d, maximumFractionDigits: d,
+    });
+  }
+  const pct = (x, d) => (x * 100).toFixed(d === undefined ? 1 : d) + '%';
+  function fmtDate(iso) {
+    const p = iso.split('-');
+    return Number(p[2]) + ' ' + Charts.MON[Number(p[1]) - 1] + ' ' + p[0];
+  }
+  const qtyFmt = (q) => Number(q.toFixed(4)).toLocaleString('en-GB');
+  const brokerName = (b) => BROKER[b] || b;
+  const cls = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
+
+  /* ---------- state ---------- */
+
+  async function saveSettings() {
+    await Store.setKV('settings', state.settings);
+  }
+
+  const DEFAULT_PF = 'Main';
+  const pfOf = (t) => t.portfolio || DEFAULT_PF;
+
+  function portfolios() {
+    const seen = [];
+    state.txs.forEach((t) => {
+      const p = pfOf(t);
+      if (seen.indexOf(p) < 0) seen.push(p);
+    });
+    return seen.sort((a, b) => a.localeCompare(b));
+  }
+
+  // The transactions for the portfolio being viewed (null = all of them).
+  function viewTxs() {
+    const v = state.settings.view;
+    if (!v || portfolios().indexOf(v) < 0) return state.txs;
+    return state.txs.filter((t) => pfOf(t) === v);
+  }
+
+  function compute() {
+    const v = state.settings.view;
+    if (v && portfolios().indexOf(v) < 0) state.settings.view = null;
+    state.r = Analysis.analyse(viewTxs(), state.settings, new Date());
+  }
+
+  async function reload() {
+    state.txs = await Store.allTxs();
+    compute();
+    render();
+  }
+
+  /* ---------- small view helpers ---------- */
+
+  function tile(label, value, sub, tone) {
+    return '<div class="tile"><div class="t-l">' + esc(label) + '</div>' +
+      '<div class="t-v ' + (tone || '') + '">' + value + '</div>' +
+      (sub ? '<div class="t-s">' + sub + '</div>' : '') + '</div>';
+  }
+
+  function card(title, body, note) {
+    return '<section class="card"><h2>' + esc(title) + '</h2>' + body +
+      (note ? '<p class="note">' + note + '</p>' : '') + '</section>';
+  }
+
+  function table(head, rows, cls2) {
+    return '<div class="tw"><table class="' + (cls2 || '') + '"><thead><tr>' +
+      head.map((h, i) => '<th' + (i ? ' class="n"' : '') + '>' + h +
+        '</th>').join('') + '</tr></thead><tbody>' +
+      rows.join('') + '</tbody></table></div>';
+  }
+
+  function asTable(title, head, rows) {
+    return '<details class="alt"><summary>' + esc(title) + '</summary>' +
+      table(head, rows) + '</details>';
+  }
+
+  function emptyState() {
+    return '<section class="card empty"><h2>Welcome to Folio</h2>' +
+      '<p>Import a CSV export from Trading 212, Freetrade or ' +
+      'Interactive Investor to see everything in one place.</p>' +
+      '<p class="note">Your data stays on this device. Nothing is ' +
+      'uploaded anywhere.</p>' +
+      '<button class="btn" data-go="import">Import files</button></section>';
+  }
+
+  /* ---------- views ---------- */
+
+  function pfBar() {
+    const list = portfolios();
+    if (list.length < 2) return '';
+    const cur = state.settings.view || '';
+    const b = (val, label) => '<button data-pf="' + esc(val) + '"' +
+      (val === cur ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') +
+      '>' + esc(label) + '</button>';
+    return '<div class="pfbar" role="group" aria-label="Portfolio">' +
+      b('', 'All portfolios') + list.map((p) => b(p, p)).join('') + '</div>';
+  }
+
+  function pfCard() {
+    const list = portfolios();
+    if (state.settings.view || list.length < 2) return '';
+    const rows = list.map((p) => {
+      const rr = Analysis.analyse(state.txs.filter((t) => pfOf(t) === p),
+        state.settings, new Date());
+      return { p, v: rr.totals.value };
+    }).sort((a, b) => b.v - a.v);
+    const tot = rows.reduce((a, x) => a + x.v, 0) || 1;
+    return card('By portfolio', Charts.hbars(rows.map((x) => ({
+      label: x.p, sub: '',
+      right: gbp(x.v) + ' · ' + pct(x.v / tot, 0),
+      frac: x.v / tot, color: 'var(--s1)',
+    }))), 'Tap a portfolio at the top to look at it on its own.');
+  }
+
+  function viewOverview() {
+    const r = state.r;
+    if (!r.txCount) return emptyState();
+    const t = r.totals;
+    const d = r.dividends;
+    const allValued = t.unvalued === 0;
+    const n = r.holdings.length;
+    const estNote = t.estimated
+      ? t.estimated + ' of ' + n + ' priced from your last trade (estimate)'
+      : '';
+    let h = '<div class="tiles">';
+    h += tile('Portfolio value', gbp(t.value),
+      allValued && estNote ? estNote : allValued
+        ? (r.snapshotDate ? 'prices from your file, ' + fmtDate(r.snapshotDate)
+          : 'at your entered prices')
+        : t.unvalued + ' of ' + n + ' holdings shown at cost');
+    h += tile('Dividends, last 12 months', gbp(d.ttm),
+      t.dividends ? gbp(t.dividends) + ' all time' : '');
+    h += tile('Forecast income / month', gbp(d.forwardMonthly),
+      'from what you hold now');
+    h += allValued
+      ? tile('Total return', gbp(t.totalReturn),
+        'gains + dividends + interest', cls(t.totalReturn))
+      : tile('Total return', '—',
+        '<a href="#" data-go="holdings">Add prices</a> to see it');
+    h += '</div>';
+
+    // What the portfolio is made of
+    const mix = r.mix;
+    const head = mix.filter((m) => m.count).map((m) =>
+      '<b>' + pct(m.frac, 0) + '</b> ' +
+      esc(m.label)).join(' · ');
+    h += card('What you hold',
+      '<p class="meter-t">' + head + '</p>' +
+      Charts.hbars(mix.filter((m) => m.count).map((m) => ({
+        label: m.label,
+        sub: m.count + (m.count === 1 ? ' holding' : ' holdings'),
+        right: gbp(m.value) + ' · ' + pct(m.frac, 0),
+        frac: m.frac, color: TYPE_COLOR[m.type],
+      }))),
+      'Worked out from names and ISINs, so check it. Investment trusts and ' +
+      'REITs trade like shares, so they have their own lines. Change any ' +
+      'holding\'s type on the <a href="#" data-go="holdings">Holdings</a> ' +
+      'tab.');
+
+    // All holdings, largest first, coloured by type
+    const maxW = r.holdings.length ? r.holdings[0].weight || 1 : 1;
+    const used = new Set(r.holdings.map((x) => x.type));
+    const legend = '<div class="legend">' + Analysis.TYPES
+      .filter((t) => used.has(t)).map((t) => '<span><i style="background:' +
+        TYPE_COLOR[t] + '"></i>' + esc(TYPE_LABEL[t]) + '</span>').join('') +
+      '</div>';
+    h += card('All holdings by size', legend + Charts.hbars(
+      r.holdings.map((x) => ({
+        label: x.name || x.ticker || x.key,
+        sub: x.ticker,
+        right: pct(x.weight),
+        frac: x.weight / maxW,
+        color: TYPE_COLOR[x.type],
+        tip: (x.name || x.key) + ': ' + gbp(x.value) + ' (' + pct(x.weight) +
+          ') · ' + TYPE_LABEL[x.type],
+      }))), r.holdings.length + ' holdings, largest first.');
+
+    // Allocation
+    const total = r.allocation.reduce((a, x) => a + x.value, 0) || 1;
+    h += pfCard();
+    h += card('Where it is held', Charts.hbars(r.allocation.map((a) => ({
+      label: brokerName(a.broker), sub: a.account,
+      right: gbp(a.value) + ' · ' + pct(a.value / total, 0),
+      frac: a.value / total,
+      color: BROKER_COLOR[a.broker] || 'var(--s4)',
+    }))));
+
+    // Concentration
+    const c = r.concentration;
+    const warn = c.top1 > 0.15;
+    h += card('Concentration',
+      '<div class="kv"><div><b>' + pct(c.top1) + '</b><span>largest holding</span>' +
+      '</div><div><b>' + pct(c.top5) + '</b><span>top 5 combined</span></div>' +
+      '<div><b>' + c.effectiveN.toFixed(1) + '</b><span>effective holdings' +
+      '</span></div></div>' +
+      (warn ? '<p class="flag">▲ Your largest holding is over 15% of the ' +
+        'portfolio. One bad result there moves everything.</p>' : ''),
+      '"Effective holdings" is how many equal-sized positions would be ' +
+      'as diversified as yours.');
+
+    // Overlap
+    if (r.overlap.length) {
+      h += card('Held at more than one broker', table(
+        ['Holding', 'Where', 'Total'],
+        r.overlap.map((x) => '<tr><td>' + esc(x.name || x.key) + '</td><td class="n">' +
+          x.brokers.map((b) => esc(brokerName(b.broker) +
+            (b.account ? ' ' + b.account : ''))).join(', ') +
+          '</td><td class="n">' + gbp(x.value) + '</td></tr>')),
+      'Combined into one line on Holdings.');
+    }
+
+    // Fees
+    h += card('Fees and tax in your files', table(
+      ['Broker', 'Fees', 'Tax withheld'],
+      r.fees.map((f) => '<tr><td>' + esc(brokerName(f.broker)) +
+        '</td><td class="n">' + gbp(f.fees) + '</td><td class="n">' +
+        gbp(f.tax) + '</td></tr>')),
+      'Fees are stamp duty, FX charges, commissions and platform fees found ' +
+      'in the CSVs. Fund charges are not included.');
+
+    h += dataNotes();
+    return h;
+  }
+
+  function dataNotes() {
+    const r = state.r;
+    const notes = [];
+    const foreign = viewTxs().filter((t) => t.ccy && t.ccy !== 'GBP').length;
+    if (foreign) {
+      notes.push(foreign + ' rows are not in GBP. Totals assume every amount ' +
+        'is already in pounds.');
+    }
+    r.anomalies.slice(0, 5).forEach((a) => {
+      notes.push(esc(a.name) + ' (' + fmtDate(a.date) + '): ' + a.msg + '.');
+    });
+    if (r.anomalies.length > 5) {
+      notes.push((r.anomalies.length - 5) + ' more like this.');
+    }
+    if (!notes.length) return '';
+    return card('Check these', '<ul class="notes">' + notes.map(
+      (n) => '<li>' + n + '</li>').join('') + '</ul>');
+  }
+
+  function viewDividends() {
+    const r = state.r;
+    if (!r.txCount) return emptyState();
+    const d = r.dividends;
+    const target = Number(state.settings.target) || 0;
+    let h = '';
+    const gap = target - d.forwardMonthly;
+    const frac = target > 0 ? Math.min(1, d.forwardMonthly / target) : 0;
+    h += '<section class="card"><h2>Income against your target</h2>' +
+      '<label class="field">Monthly target (£)' +
+      '<input id="target" type="number" inputmode="decimal" min="0" ' +
+      'step="any" value="' + (target || '') + '" placeholder="e.g. 1500"></label>';
+    if (target > 0) {
+      h += '<div class="meter" role="img" aria-label="' + pct(frac, 0) +
+        ' of target"><div style="width:' + frac * 100 + '%"></div></div>' +
+        '<p class="meter-t"><b>' + gbp(d.forwardMonthly) + '</b> a month ' +
+        'forecast · ' + (gap > 0 ? gbp(gap) + ' short of target'
+        : gbp(-gap) + ' above target') + '</p>';
+    } else {
+      h += '<p class="note">Set a target to see how far your forecast is ' +
+        'from it.</p>';
+    }
+    h += '<div class="kv"><div><b>' + gbp(d.ttm) + '</b><span>received, last 12 ' +
+      'months</span></div><div><b>' + gbp(d.forwardAnnual) + '</b><span>forecast ' +
+      'next 12 months</span></div></div>';
+    h += '<p class="note">Forecast = what the holdings you still own paid ' +
+      'over the last 12 months. ' + (d.partialHoldings
+        ? d.partialHoldings + ' holdings were bought within the last year, so ' +
+          'their forecast is probably too low. '
+        : '') + 'One-off special dividends are included, so treat it as a ' +
+      'guide, not a promise.</p></section>';
+
+    const fmt = (n) => gbp(n, 2);
+    h += card('Received, last 12 months',
+      Charts.monthlyBars(d.monthly, {
+        fmt, target, label: 'Dividends received per month',
+      }) + asTable('View as table', ['Month', 'Received'],
+        d.monthly.map((m) => '<tr><td>' + Charts.monthName(m.m) + ' ' +
+          m.m.slice(0, 4) + '</td><td class="n">' + gbp(m.v) + '</td></tr>')));
+
+    h += card('Expected, next 12 months',
+      Charts.monthlyBars(d.calendar, {
+        fmt, target, label: 'Expected dividends per month',
+      }) + asTable('View as table', ['Month', 'Expected'],
+        d.calendar.map((m) => '<tr><td>' + Charts.monthName(m.m) + ' ' +
+          m.m.slice(0, 4) + '</td><td class="n">' + gbp(m.v) + '</td></tr>')),
+      'Same months and amounts as last year, for holdings you still own.');
+
+    h += card('By holding, last 12 months', table(
+      ['Holding and months paid', 'Received'],
+      d.holdings.map((x) => '<tr><td>' + esc(x.name || x.key) +
+        (x.open ? '' : ' <small>(sold)</small>') + '<div class="chiprow">' +
+        Charts.monthChips(x.months) + '</div></td><td class="n">' +
+        gbp(x.ttm) + '</td></tr>')));
+
+    if (d.years.length) {
+      h += card('By calendar year', table(['Year', 'Received'],
+        d.years.map((y) => '<tr><td>' + y.y + '</td><td class="n">' +
+          gbp(y.v) + '</td></tr>')));
+    }
+    return h;
+  }
+
+  function viewHoldings() {
+    const r = state.r;
+    if (!r.txCount) return emptyState();
+    const rows = r.holdings.map((x) => {
+      const avg = x.qty ? x.cost / x.qty : 0;
+      const ph = x.snapPrice || x.lastPrice;
+      const est = x.priceSource === 'trade'
+        ? ' · price estimated from your last trade, ' + fmtDate(x.lastDate)
+        : '';
+      const where = x.brokers.map((b) => brokerName(b.broker) +
+        (b.account ? ' ' + b.account : '')).join(', ');
+      const gain = x.valued
+        ? '<small class="' + cls(x.pl) + '">' + (x.pl >= 0 ? '+' : '') +
+          gbp(x.pl) + ' (' + pct(x.plPct) + ')</small>'
+        : '<small>at cost</small>';
+      return '<div class="hrow"><div class="h-main"><b>' +
+        esc(x.name || x.key) + '</b><small>' + esc(x.ticker) + ' · ' +
+        esc(where) + '</small></div><div class="h-val"><b>' + gbp(x.value) +
+        '</b>' + gain + '</div><div class="h-meta">' + qtyFmt(x.qty) +
+        ' shares · avg ' + gbp(avg, 2) + ' · ' + pct(x.weight) +
+        ' of portfolio' + est + '</div><div class="h-px"><label>Type ' +
+        '<select class="ty" data-key="' + esc(x.key) + '" ' +
+        'aria-label="Type for ' + esc(x.name || x.key) + '">' +
+        '<option value="auto"' + (x.typeAuto ? ' selected' : '') + '>Auto: ' +
+        TYPE_SHORT[x.guess] + '</option>' +
+        Analysis.TYPES.map((t) => '<option value="' + t + '"' +
+          (!x.typeAuto && x.type === t ? ' selected' : '') + '>' +
+          TYPE_SHORT[t] + '</option>').join('') +
+        '</select></label><label>Price £ ' +
+        '<input class="px" type="number" inputmode="decimal" step="any" ' +
+        'min="0" data-key="' + esc(x.key) + '" ' +
+        'aria-label="Price per share for ' + esc(x.name || x.key) + '" ' +
+        'value="' + (x.userPrice || '') + '" placeholder="' +
+        (ph ? ph.toFixed(ph < 10 ? 4 : 2) : 'add') +
+        '"></label></div></div>';
+    });
+    const fromFile = r.snapshotDate
+      ? 'Greyed prices come from your holdings file of ' +
+        fmtDate(r.snapshotDate) + '. Type a price to override one. '
+      : 'Enter today\'s price in pounds per share (not pence) to value each ' +
+        'line. ';
+    return card('Holdings', '<p class="note lead">' + fromFile +
+      'Prices are in pounds and saved on this device.</p>' + rows.join(''),
+      'Gains use average cost, including fees, and ignore what you earned ' +
+      'in dividends.');
+  }
+
+  function viewImport() {
+    const o = state.opts;
+    const sel = (v, cur) => (v === cur ? ' selected' : '');
+    const pfs = portfolios();
+    const names = pfs.length ? pfs : [DEFAULT_PF];
+    const curPf = o.fresh ? '__new__'
+      : (names.indexOf(o.portfolio) >= 0 ? o.portfolio
+        : (names.indexOf(state.settings.view) >= 0 ? state.settings.view
+          : names[0]));
+    let h = '<section class="card"><h2>Import files</h2>' +
+      '<label class="field">Portfolio<select id="sel-pf">' +
+      names.map((n) => '<option value="' + esc(n) + '"' + sel(n, curPf) +
+        '>' + esc(n) + '</option>').join('') +
+      '<option value="__new__"' + sel('__new__', curPf) +
+      '>New portfolio…</option></select></label>' +
+      (curPf === '__new__'
+        ? '<label class="field">Name it<input id="pf-new" type="text" ' +
+          'maxlength="40" placeholder="e.g. Retirement, Kids, Dividend" ' +
+          'value="' + esc(o.newName || '') + '"></label>' : '') +
+      '<div class="row2"><label class="field">Broker' +
+      '<select id="sel-broker">' +
+      '<option value=""' + sel('', o.broker) + '>Detect automatically</option>' +
+      Object.keys(BROKER).map((k) => '<option value="' + k + '"' +
+        sel(k, o.broker) + '>' + esc(BROKER[k]) + '</option>').join('') +
+      '</select></label><label class="field">Account type' +
+      '<select id="sel-account">' +
+      [['', 'From file name, else blank'], ['ISA', 'ISA'], ['GIA', 'GIA / Invest'],
+        ['SIPP', 'SIPP']].map((a) => '<option value="' + a[0] + '"' +
+        sel(a[0], o.account) + '>' + a[1] + '</option>').join('') +
+      '</select></label></div>' +
+      '<label class="drop"><input id="files" type="file" multiple ' +
+      'accept=".csv,text/csv,text/plain"><span>Choose CSV files</span>' +
+      '<small>You can pick several at once. Importing the same file twice ' +
+      'is safe.</small></label></section>';
+
+    h += syncCard();
+
+    if (state.log.length) h += card('Last import', importLog());
+
+    h += card('How to export', '<details><summary>Trading 212</summary>' +
+      '<p>History → export (CSV). Pick the widest date range available; ' +
+      'long histories may need several files.</p></details>' +
+      '<details><summary>Freetrade</summary><p>Activity tab → download ' +
+      'arrow at the top right → All Activity. Note: the export can miss ' +
+      'transfers in from other providers.</p></details>' +
+      '<details><summary>Interactive Investor</summary><p>Portfolio → ' +
+      'Transaction history → set the range to cover everything → download ' +
+      'icon → CSV. Do ISA, SIPP and trading accounts separately and choose ' +
+      'the account type above. The holdings download (current positions) ' +
+      'also works: it gives values and gains, but no dividend history, so ' +
+      'import the transaction history as well for income.</p></details>');
+
+    if (pfs.length) {
+      h += card('Portfolios', pfs.map((p) => {
+        const n = state.txs.filter((t) => pfOf(t) === p).length;
+        return '<div class="pfrow"><label>Rename<input class="pf-rename" ' +
+          'type="text" maxlength="40" data-old="' + esc(p) + '" value="' +
+          esc(p) + '"></label><small>' + n + ' transactions</small></div>';
+      }).join(''), 'Renaming one to match another merges them.');
+    }
+
+    h += card('Your data', '<p>' + state.txs.length + ' transactions stored ' +
+      'on this device' + (Store.memoryOnly
+        ? '. <b class="flag">Browser storage is unavailable, so data will be ' +
+          'lost when you close this page. Make a backup.</b>' : '.') + '</p>' +
+      '<div class="btns"><button class="btn" data-action="backup">' +
+      'Download backup</button>' +
+      '<label class="btn ghost">Restore backup<input id="restore" type="file" ' +
+      'accept=".json,application/json" hidden></label>' +
+      '<button class="btn danger" data-action="clear">' +
+      (state.confirmClear ? 'Tap again to delete everything'
+        : 'Delete all data') + '</button></div>',
+      'Clearing your browser data also clears Folio, so keep a backup.');
+    return h;
+  }
+
+  function importLog() {
+    return state.log.map((e) => {
+      if (e.error) {
+        return '<div class="log bad"><b>' + esc(e.file) + '</b><p>' +
+          esc(e.error) + '. Pick the broker above and try again. Columns ' +
+          'found: <small>' + esc((e.headers || []).slice(0, 12).join(', ')) +
+          '</small></p></div>';
+      }
+      const hard = e.skipped.filter((s) => !s.benign);
+      const soft = e.skipped.length - hard.length;
+      const groups = {};
+      hard.forEach((s) => { groups[s.reason] = (groups[s.reason] || 0) + 1; });
+      const notes = (e.notes || []).map((n) => '<p class="note">' + esc(n) +
+        '</p>').join('');
+      return '<div class="log"><b>' + esc(e.file) + '</b> · ' +
+        esc(brokerName(e.broker)) + (e.portfolio ? ' → ' + esc(e.portfolio) : '') + (e.kind === 'holdings' ? ' holdings' : '') +
+        '<p>' + e.added + ' new, ' + e.dup + ' already imported, ' + e.rows +
+        ' rows read.' + (soft ? ' ' + soft + ' routine rows ignored ' +
+          '(totals, cash conversions, statements).' : '') + '</p>' + notes +
+        (hard.length ? '<p class="flag">▲ ' + hard.length +
+          ' rows not understood:</p><ul class="notes">' +
+          Object.keys(groups).slice(0, 6).map((k) => '<li>' + esc(k) +
+            ' × ' + groups[k] + '</li>').join('') + '</ul>' : '') + '</div>';
+    }).join('');
+  }
+
+  const VIEWS = {
+    overview: viewOverview, dividends: viewDividends,
+    holdings: viewHoldings, compare: viewCompare, import: viewImport,
+  };
+
+  /* ---------- rendering ---------- */
+
+  function render() {
+    $('#tabs').innerHTML = TABS.map((t) => '<button data-tab="' + t[0] + '"' +
+      (t[0] === state.tab ? ' aria-current="page"' : '') + '>' + t[1] +
+      '</button>').join('');
+    $('#view').innerHTML = (state.tab === 'import' ? '' : pfBar()) +
+      VIEWS[state.tab]();
+  }
+
+  function go(tab) {
+    state.tab = tab;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+
+  /* ---------- compare with indexes ---------- */
+
+  function benchCfg() {
+    if (!state.bench.cfg) {
+      state.bench.cfg = Bench.DEFAULTS.map((d) => Object.assign({}, d));
+    }
+    return state.bench.cfg;
+  }
+
+  async function saveBench() {
+    await Store.setKV('bench', { cfg: state.bench.cfg, data: state.bench.data });
+  }
+
+  function viewCompare() {
+    const b = state.bench;
+    const cfg = benchCfg();
+    const today = new Date().toISOString().slice(0, 10);
+    const txs = viewTxs();
+    let h = '<section class="card"><h2>Compare with indexes</h2>' +
+      '<p class="note">Asks: if every pound you put in (and took out) had ' +
+      'gone into the index on the same day, what would it be worth now? ' +
+      'Use a total-return series so dividends are included. Accumulating ' +
+      'index funds are good stand-ins. Where only a price index is ' +
+      'available, enter a yield and Folio adds it for you.</p>';
+    h += cfg.map((c) => {
+      const d = b.data[c.id];
+      const have = d ? d.rows.length + ' days to ' + d.rows[d.rows.length - 1][0] : 'no data';
+      return '<div class="pfrow"><b>' + esc(c.name) + '</b>' +
+        '<label class="field">Ticker<input class="bn-tk" type="text" data-id="' +
+        c.id + '" value="' + esc(c.ticker) + '"></label>' +
+        '<label class="field">Assumed yield % (price-only series)' +
+        '<input class="bn-y" type="text" inputmode="decimal" data-id="' + c.id +
+        '" value="' + (c.yield * 100) + '"></label>' +
+        '<small>' + esc(have) + '</small>' +
+        '<label class="btn ghost">Load CSV<input class="bn-file" type="file" ' +
+        'data-id="' + c.id + '" accept=".csv,text/csv,text/plain" hidden></label></div>';
+    }).join('');
+    h += '<div class="btns"><button class="btn" data-action="bench-fetch"' +
+      (b.busy ? ' disabled' : '') + '>' + (b.busy ? 'Fetching…' : 'Fetch all') +
+      '</button></div>' + (b.msg ? '<p class="' + (b.bad ? 'flag' : 'note') +
+      '">' + esc(b.msg) + '</p>' : '') + '</section>';
+
+    const rows = [];
+    const notes = [];
+    cfg.forEach((c) => {
+      const d = b.data[c.id];
+      if (!d) return;
+      const series = Bench.withYield(d.rows, c.yield);
+      const r = Bench.compare(txs, series, state.r.totals.value, today);
+      if (!r) return;
+      if (r.earlyFlows) notes.push(c.name + ': ' + r.earlyFlows + ' of your ' +
+        'trades pre-date this series, so they are priced at its first value.');
+      if (r.stale) notes.push(c.name + ': data ends ' + r.lastDate + '. Fetch again.');
+      if (r.clamped) notes.push(c.name + ': ' + r.clamped + ' sales exceeded the index holding and were capped.');
+      const tone = r.gap >= 0 ? 'pos' : 'neg';
+      rows.push('<tr><td>' + esc(c.name) + '</td><td class="n">' + gbp(r.pot) +
+        '</td><td class="n ' + tone + '">' + (r.gap >= 0 ? '+' : '') + gbp(r.gap) +
+        '</td><td class="n">' + (r.xIdx === null ? '–' : pct(r.xIdx)) + '</td></tr>');
+      b.last = r;
+    });
+    if (rows.length) {
+      const r0 = b.last;
+      h += card('You against each index', '<div class="kv"><div><b>' +
+        gbp(r0.actual) + '</b><span>your value plus dividends</span></div>' +
+        '<div><b>' + gbp(r0.invested) + '</b><span>put in since ' + esc(r0.start) +
+        '</span></div><div><b>' + (r0.xMine === null ? '–' : pct(r0.xMine)) +
+        '</b><span>your annual return</span></div></div>' +
+        table(['Index', 'Same cash in index', 'You minus index', 'Index annual'], rows),
+        notes.join(' ') + ' Annual figures need more than a year of history. ' +
+        'Your dividends are counted as cash, not reinvested, so the index ' +
+        'has a small built-in advantage.');
+    } else {
+      h += card('You against each index', '<p>Load or fetch index data above. ' +
+        'You also need dated trades or a holdings snapshot for the comparison.</p>');
+    }
+    return h;
+  }
+
+  async function benchFetch() {
+    const b = state.bench;
+    if (b.busy) return;
+    b.busy = true;
+    b.bad = false;
+    b.msg = 'Fetching…';
+    render();
+    let ok = 0;
+    let fail = 0;
+    for (const c of benchCfg()) {
+      try {
+        const rows = await Bench.fetchStooq(c.ticker);
+        b.data[c.id] = { rows, src: 'stooq' };
+        ok++;
+      } catch (e) { fail++; }
+    }
+    b.busy = false;
+    b.bad = fail > 0;
+    b.msg = ok + ' indexes loaded' + (fail ? ', ' + fail + ' failed. The data ' +
+      'source may block browsers or a ticker is wrong. Use Load CSV instead ' +
+      '(download daily history from Stooq or Yahoo Finance).' : '.');
+    await saveBench();
+    render();
+  }
+
+  async function benchFile(id, file) {
+    const b = state.bench;
+    const rows = Bench.parseSeries(await file.text());
+    if (!rows.length) {
+      b.bad = true;
+      b.msg = 'Could not read ' + file.name + '. It needs Date and Close columns.';
+    } else {
+      b.data[id] = { rows, src: 'file' };
+      b.bad = false;
+      b.msg = 'Loaded ' + rows.length + ' days from ' + file.name + '.';
+      await saveBench();
+    }
+    render();
+  }
+
+  /* ---------- actions ---------- */
+
+
+  function syncCard() {
+    const sel = (v, cur) => (v === cur ? ' selected' : '');
+    const y = state.sync;
+    const c = state.creds[y.account] || {};
+    return '<section class="card"><h2>Sync Trading 212</h2>' +
+      '<p class="note">Reads your current holdings and paid dividends ' +
+      'straight from Trading 212. In the Trading 212 app: Settings → API → ' +
+      'create a key. Tick read-only options only (portfolio and history ' +
+      'dividends). Make one key for each account. The key stays on this ' +
+      'device and is sent only to Trading 212.</p>' +
+      '<label class="field">Account<select id="sync-acct">' +
+      [['ISA', 'ISA'], ['GIA', 'GIA / Invest']].map((a) => '<option value="' +
+        a[0] + '"' + sel(a[0], y.account) + '>' + a[1] + '</option>').join('') +
+      '</select></label>' +
+      '<label class="field">API key<input id="sync-key" type="password" ' +
+      'autocomplete="off" value="' + esc(c.key || '') + '"></label>' +
+      '<label class="field">API secret<input id="sync-secret" type="password" ' +
+      'autocomplete="off" value="' + esc(c.secret || '') + '"></label>' +
+      '<label class="field"><span><input id="sync-remember" type="checkbox"' +
+      (y.remember || c.key ? ' checked' : '') + '> Remember on this device' +
+      '</span></label>' +
+      '<div class="btns"><button class="btn" data-action="sync"' +
+      (y.busy ? ' disabled' : '') + '>' + (y.busy ? 'Syncing…' : 'Sync now') +
+      '</button></div>' +
+      (y.msg ? '<p id="sync-status" class="' + (y.bad ? 'flag' : 'note') + '">' + esc(y.msg) +
+        '</p>' : '') + '</section>';
+  }
+
+  async function syncT212() {
+    const y = state.sync;
+    if (y.busy) return;
+    const acct = $('#sync-acct').value;
+    const key = $('#sync-key').value.trim();
+    const secret = $('#sync-secret').value.trim();
+    y.account = acct;
+    y.remember = $('#sync-remember').checked;
+    if (!key || !secret) {
+      y.msg = 'Enter both the key and the secret.';
+      y.bad = true;
+      render();
+      return;
+    }
+    let pf = $('#sel-pf').value;
+    if (pf === '__new__') {
+      pf = ($('#pf-new') ? $('#pf-new').value : '').trim();
+      if (!pf) {
+        y.msg = 'Give the new portfolio a name first.';
+        y.bad = true;
+        render();
+        return;
+      }
+    }
+    y.busy = true;
+    y.bad = false;
+    y.msg = 'Connecting…';
+    render();
+    try {
+      const data = await T212Api.fetchAll(key, secret, (m) => {
+        y.msg = m;
+        const el = document.querySelector('#sync-status');
+        if (el) el.textContent = m;
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      const snap = T212Api.positionsToTxs(data.positions, acct, today);
+      const divs = T212Api.dividendsToTxs(data.dividends, acct, state.txs);
+      const all = T212Api.assignIds(snap.concat(divs.txs));
+      all.forEach((x) => { x.portfolio = pf; });
+      // Replace any earlier snapshot taken today for this account.
+      const stale = state.txs.filter((t) => t.broker === 'trading212' &&
+        t.type === 'holding' && (t.account || '') === acct && t.date === today &&
+        pfOf(t) === pf).map((t) => t.id);
+      await Store.deleteTxs(stale);
+      const added = await Store.addTxs(all);
+      if (y.remember) state.creds[acct] = { key, secret };
+      else delete state.creds[acct];
+      await Store.setKV('creds', state.creds);
+      y.msg = 'Synced ' + snap.length + ' holdings and ' + divs.txs.length +
+        ' dividend payments (' + added + ' new)' +
+        (divs.dup ? ', ' + divs.dup + ' already in your CSV files skipped' : '') +
+        '.';
+      y.bad = false;
+    } catch (e) {
+      y.msg = T212Api.explain(e);
+      y.bad = true;
+    }
+    y.busy = false;
+    await reload();
+  }
+
+  async function handleFiles(fileList) {
+    state.opts.broker = $('#sel-broker').value;
+    state.opts.account = $('#sel-account').value;
+    let pf = $('#sel-pf').value;
+    if (pf === '__new__') {
+      const nm = ($('#pf-new') ? $('#pf-new').value : '').trim();
+      if (!nm) {
+        state.log = [{ file: 'Import', error: 'Give the new portfolio a name first.' }];
+        render();
+        return;
+      }
+      pf = nm;
+    }
+    state.opts.portfolio = pf;
+    state.opts.fresh = false;
+    state.opts.newName = '';
+    const log = [];
+    for (const f of Array.from(fileList)) {
+      try {
+        const text = await f.text();
+        const res = Parsers.parseText(text, {
+          broker: state.opts.broker || undefined,
+          account: state.opts.account, filename: f.name,
+          snapshotDate: new Date().toISOString().slice(0, 10),
+        });
+        if (res.error) {
+          log.push({ file: f.name, error: res.error, headers: res.headers });
+          continue;
+        }
+        res.txs.forEach((x) => { x.portfolio = pf; });
+        const notes = (res.notes || []).slice();
+        const acct = res.txs[0] && res.txs[0].account;
+        if (res.broker === 'trading212' && !acct) {
+          notes.push('No account type was chosen. If you have an ISA and ' +
+            'an Invest account, import each file with its own account type ' +
+            'so they are not mixed together.');
+        }
+        const held = new Map();
+        res.txs.slice().sort((a, b) => (a.ts < b.ts ? -1 : 1)).forEach((x) => {
+          const k = x.isin || x.ticker;
+          if (!k || !x.qty) return;
+          if (x.type === 'buy') held.set(k, (held.get(k) || 0) + x.qty);
+          if (x.type === 'sell') held.set(k, (held.get(k) || 0) - x.qty);
+        });
+        const short = Array.from(held.values()).filter((q) => q < -0.001).length;
+        if (short) {
+          notes.push(short + ' holdings were sold in this file but bought ' +
+            'before it starts, so they show as sold with nothing left. ' +
+            'This file adds little value on its own. Export an earlier ' +
+            'date range as well to see what you held.');
+        }
+        res.notes = notes;
+        const added = await Store.addTxs(res.txs);
+        log.push({
+          file: f.name, broker: res.broker, kind: res.kind, rows: res.rows,
+          added, dup: res.txs.length - added, skipped: res.skipped,
+          notes: res.notes, portfolio: pf,
+        });
+      } catch (e) {
+        log.push({ file: f.name, error: 'Could not read file' });
+      }
+    }
+    state.log = log;
+    await reload();
+  }
+
+  async function backup() {
+    const data = {
+      app: 'folio', version: 1, exported: new Date().toISOString(),
+      txs: state.txs, settings: state.settings,
+    };
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'folio-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  async function restore(file) {
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.app !== 'folio' || !Array.isArray(data.txs)) {
+        throw new Error('bad file');
+      }
+      const added = await Store.addTxs(data.txs);
+      const s = data.settings || {};
+      state.settings.prices = Object.assign({}, s.prices, state.settings.prices);
+      state.settings.types = Object.assign({}, s.types, state.settings.types);
+      if (!state.settings.target && s.target) state.settings.target = s.target;
+      await saveSettings();
+      state.log = [{
+        file: file.name, broker: '', rows: data.txs.length, added,
+        dup: data.txs.length - added, skipped: [],
+      }];
+      await reload();
+    } catch (e) {
+      state.log = [{ file: file.name, error: 'Not a Folio backup file' }];
+      render();
+    }
+  }
+
+  let clearTimer = null;
+  async function clearAll() {
+    if (!state.confirmClear) {
+      state.confirmClear = true;
+      render();
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => { state.confirmClear = false; render(); }, 4000);
+      return;
+    }
+    state.confirmClear = false;
+    await Store.clearAll();
+    state.settings = { prices: {}, target: 0, types: {}, view: null };
+    state.log = [];
+    await reload();
+  }
+
+  /* ---------- events ---------- */
+
+  function bind() {
+    document.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-tab]');
+      if (tab) { go(tab.dataset.tab); return; }
+      const g = e.target.closest('[data-go]');
+      if (g) { e.preventDefault(); go(g.dataset.go); return; }
+      const pb = e.target.closest('[data-pf]');
+      if (pb) {
+        state.settings.view = pb.dataset.pf || null;
+        saveSettings();
+        compute();
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
+      const a = e.target.closest('[data-action]');
+      if (!a) return;
+      if (a.dataset.action === 'backup') backup();
+      if (a.dataset.action === 'clear') clearAll();
+      if (a.dataset.action === 'sync') syncT212();
+      if (a.dataset.action === 'bench-fetch') benchFetch();
+    });
+    document.addEventListener('change', async (e) => {
+      const t = e.target;
+      if (t.id === 'files') { await handleFiles(t.files); return; }
+      if (t.id === 'restore' && t.files[0]) { await restore(t.files[0]); return; }
+      if (t.id === 'sel-pf') {
+        state.opts.fresh = t.value === '__new__';
+        if (!state.opts.fresh) state.opts.portfolio = t.value;
+        render();
+        return;
+      }
+      if (t.id === 'pf-new') { state.opts.newName = t.value; return; }
+      if (t.classList.contains('pf-rename')) {
+        const nu = t.value.trim();
+        const old = t.dataset.old;
+        if (!nu || nu === old) { render(); return; }
+        const moved = state.txs.filter((x) => pfOf(x) === old)
+          .map((x) => Object.assign({}, x, { portfolio: nu }));
+        await Store.putTxs(moved);
+        if (state.settings.view === old) state.settings.view = nu;
+        if (state.opts.portfolio === old) state.opts.portfolio = nu;
+        await saveSettings();
+        await reload();
+        return;
+      }
+      if (t.classList.contains('bn-file') && t.files[0]) {
+        await benchFile(t.dataset.id, t.files[0]);
+        return;
+      }
+      if (t.classList.contains('bn-tk') || t.classList.contains('bn-y')) {
+        const c = benchCfg().find((x) => x.id === t.dataset.id);
+        if (c && t.classList.contains('bn-tk')) c.ticker = t.value.trim();
+        if (c && t.classList.contains('bn-y')) c.yield = Math.max(0, Number(t.value) || 0) / 100;
+        await saveBench();
+        render();
+        return;
+      }
+      if (t.id === 'sync-acct') {
+        state.sync.account = t.value;
+        render();
+        return;
+      }
+      if (t.id === 'sel-broker') state.opts.broker = t.value;
+      if (t.id === 'sel-account') state.opts.account = t.value;
+      if (t.id === 'target') {
+        state.settings.target = Math.max(0, Number(t.value) || 0);
+        await saveSettings();
+        render();
+      }
+      if (t.classList.contains('ty')) {
+        if (t.value === 'auto') delete state.settings.types[t.dataset.key];
+        else state.settings.types[t.dataset.key] = t.value;
+        await saveSettings();
+        const y = window.scrollY;
+        compute();
+        render();
+        window.scrollTo(0, y);
+        return;
+      }
+      if (t.classList.contains('px')) {
+        const v = Number(t.value);
+        if (v > 0) state.settings.prices[t.dataset.key] = v;
+        else delete state.settings.prices[t.dataset.key];
+        await saveSettings();
+        const y = window.scrollY;
+        compute();
+        render();
+        window.scrollTo(0, y);
+      }
+    });
+    bindTooltip();
+  }
+
+  function bindTooltip() {
+    const tip = $('#tip');
+    const show = (el, x, y) => {
+      tip.textContent = el.dataset.tip;
+      tip.hidden = false;
+      const w = tip.offsetWidth;
+      const left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(8, y - 44) + 'px';
+    };
+    document.addEventListener('pointerover', (e) => {
+      const el = e.target.closest('[data-tip]');
+      if (el) show(el, e.clientX, e.clientY);
+    });
+    document.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('[data-tip]');
+      if (el) show(el, e.clientX, e.clientY);
+      else tip.hidden = true;
+    });
+    document.addEventListener('pointerout', (e) => {
+      if (e.target.closest('[data-tip]')) tip.hidden = true;
+    });
+    window.addEventListener('scroll', () => { tip.hidden = true; }, true);
+  }
+
+  /* ---------- start ---------- */
+
+  async function init() {
+    bind();
+    try {
+      const saved = await Store.getKV('settings');
+      if (saved) {
+        state.settings = Object.assign(
+          { prices: {}, target: 0, types: {}, view: null }, saved);
+      }
+      state.txs = await Store.allTxs();
+      state.creds = (await Store.getKV('creds')) || {};
+      const bs = await Store.getKV('bench');
+      if (bs) { state.bench.cfg = bs.cfg; state.bench.data = bs.data || {}; }
+    } catch (e) { /* memory mode */ }
+    Store.persist();
+    compute();
+    render();
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  }
+
+  window.Folio.app = { init, state };
+  init();
+})();
+</script>
+</body>
+</html>
