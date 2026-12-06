@@ -1360,6 +1360,70 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     return { txs: out, dup };
   }
 
+  /* Order history -> buy/sell rows with real dates. */
+  function ordersToTxs(items, account) {
+    const out = [];
+    (items || []).forEach((it) => {
+      const o = it.order || {};
+      const f = it.fill || {};
+      const side = String(o.side || '').toUpperCase();
+      if (side !== 'BUY' && side !== 'SELL') return;
+      if (o.status && !/FILL/i.test(o.status)) return;
+      const ts = String(f.filledAt || o.createdAt || '').replace(/Z$/, '').slice(0, 19);
+      const date = dayOf(ts);
+      const qty = Math.abs(n(f.quantity) || n(o.filledQuantity));
+      const w = f.walletImpact || {};
+      let amount = Math.abs(n(w.netValue)) || Math.abs(n(o.filledValue));
+      if (!amount && qty) amount = qty * Math.abs(n(f.price));
+      if (!date || !qty || !amount) return;
+      const i = o.instrument || {};
+      let fees = 0;
+      (Array.isArray(w.taxes) ? w.taxes : []).forEach((x) => { fees += Math.abs(n(x.quantity)); });
+      out.push({
+        broker: 'trading212', account, date, ts, type: side === 'BUY' ? 'buy' : 'sell',
+        ticker: cleanTicker(i.ticker || o.ticker), isin: (i.isin || '').toUpperCase(),
+        name: i.name || '', qty, price: qty ? amount / qty : 0,
+        amount, fees, tax: 0, ccy: 'GBP', ref: String(f.id || o.id || ''),
+      });
+    });
+    return out;
+  }
+
+  /* Where the orders do not explain what you hold (shares transferred in,
+   * history cut off), add an opening buy for the gap so totals still match. */
+  function openingTxs(positions, orderTxs, account) {
+    const net = new Map();
+    const first = new Map();
+    orderTxs.forEach((t) => {
+      const k = t.isin || t.ticker;
+      net.set(k, (net.get(k) || 0) + (t.type === 'buy' ? t.qty : -t.qty));
+      if (!first.has(k) || t.date < first.get(k)) first.set(k, t.date);
+    });
+    const out = [];
+    let gaps = 0;
+    (positions || []).forEach((p) => {
+      const q = n(p.quantity);
+      const i = p.instrument || {};
+      const k = (i.isin || '').toUpperCase() || cleanTicker(i.ticker || p.ticker);
+      const have = net.get(k) || 0;
+      const diff = q - have;
+      if (!(diff > 0.001 && diff > q * 0.005)) return;
+      gaps++;
+      const w = p.walletImpact || {};
+      const cost = n(w.totalCost) * (diff / q);
+      let date = dayOf(p.createdAt);
+      const f = first.get(k);
+      if (!date || (f && f < date)) date = f || date || '2000-01-01';
+      out.push({
+        broker: 'trading212', account, date, ts: date + 'T00:00:00', type: 'buy',
+        ticker: cleanTicker(i.ticker || p.ticker), isin: (i.isin || '').toUpperCase(),
+        name: i.name || '', qty: diff, price: cost / diff,
+        amount: cost, fees: 0, tax: 0, ccy: 'GBP', ref: 'opening',
+      });
+    });
+    return { txs: out, gaps };
+  }
+
   function assignIds(txs) {
     const seen = new Map();
     txs.forEach((t) => {
@@ -1387,8 +1451,8 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
       err.kind = 'network';
       throw err;
     }
-    if (res.status === 429 && (tries || 0) < 3) {
-      await sleep(8000);
+    if (res.status === 429 && (tries || 0) < 5) {
+      await sleep(12000);
       return get(path, auth, (tries || 0) + 1, base);
     }
     if (!res.ok) {
@@ -1416,7 +1480,18 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
       path = page.nextPagePath || null;
       pages++;
     }
-    return { positions, dividends: items };
+    const orders = [];
+    path = '/api/v0/equity/history/orders?limit=50';
+    pages = 0;
+    while (path && pages < 200) {
+      await sleep(3500);
+      if (progress) progress('Reading order history, page ' + (pages + 1) + '…');
+      const page = await get(path, auth, 0, base);
+      (page.items || []).forEach((x) => orders.push(x));
+      path = page.nextPagePath || null;
+      pages++;
+    }
+    return { positions, dividends: items, orders };
   }
 
   function explain(e) {
@@ -1434,7 +1509,7 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
   }
 
   const T212Api = {
-    cleanTicker, positionsToTxs, dividendsToTxs, assignIds,
+    cleanTicker, positionsToTxs, dividendsToTxs, ordersToTxs, openingTxs, assignIds,
     fetchAll, explain, authHeader,
   };
   root.Folio = root.Folio || {};
@@ -1919,7 +1994,7 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     r: null,
     log: [],
     opts: { broker: '', account: '', portfolio: '', fresh: false },
-    sync: { account: 'ISA', busy: false, msg: '', bad: false, remember: false },
+    sync: { account: 'ISA', busy: false, msg: '', bad: false, remember: true },
     creds: {},
     bench: { cfg: null, data: {}, msg: '', bad: false, busy: false },
     confirmClear: false,
@@ -2411,6 +2486,7 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
     if (!state.bench.cfg) {
       state.bench.cfg = Bench.DEFAULTS.map((d) => Object.assign({}, d));
     }
+    state.bench.cfg.forEach((c) => { c.ticker = Bench.yahooSymbol(c.ticker); });
     return state.bench.cfg;
   }
 
@@ -2432,13 +2508,13 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
       'available, enter a yield and Folio adds it for you.</p>';
     h += cfg.map((c) => {
       const d = b.data[c.id];
-      const have = d ? d.rows.length + ' days to ' + d.rows[d.rows.length - 1][0] : 'no data';
+      const have = d ? d.rows[0][0] + ' to ' + d.rows[d.rows.length - 1][0] + ' (' + d.rows.length + ' prices)' : 'no data';
       return '<div class="pfrow"><b>' + esc(c.name) + '</b>' +
         '<label class="field">Yahoo ticker<input class="bn-tk" type="text" data-id="' +
         c.id + '" value="' + esc(c.ticker) + '"></label>' +
         '<label class="field">Assumed yield % (price-only series)' +
         '<input class="bn-y" type="text" inputmode="decimal" data-id="' + c.id +
-        '" value="' + (c.yield * 100) + '"></label>' +
+        '" value="' + (Math.round(c.yield * 10000) / 100) + '"></label>' +
         '<small>' + esc(have) + '</small>' +
         '<label class="btn ghost">Load CSV<input class="bn-file" type="file" ' +
         'data-id="' + c.id + '" accept=".csv,text/csv,text/plain" hidden></label></div>';
@@ -2455,7 +2531,7 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
       if (!d) return;
       const series = Bench.withYield(d.rows, c.yield);
       const r = Bench.compare(txs, series, state.r.totals.value, today);
-      if (!r) return;
+      if (!r || r.years < 0.1) return;
       if (r.earlyFlows) notes.push(c.name + ': ' + r.earlyFlows + ' of your ' +
         'trades pre-date this series, so they are priced at its first value.');
       if (r.stale) notes.push(c.name + ': data ends ' + r.lastDate + '. Fetch again.');
@@ -2478,8 +2554,9 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
         'Your dividends are counted as cash, not reinvested, so the index ' +
         'has a small built-in advantage.');
     } else {
-      h += card('You against each index', '<p>Load or fetch index data above. ' +
-        'You also need dated trades or a holdings snapshot for the comparison.</p>');
+      h += card('You against each index', '<p>Nothing to compare yet. You need index data above and at least a few ' +
+        'weeks of dated trades. Trading 212 sync now brings in your full order ' +
+        'history. A holdings snapshot only has today, so it cannot be compared.</p>');
     }
     return h;
   }
@@ -2550,7 +2627,8 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
       'type="text" autocomplete="off" placeholder="https://folio-relay.yourname.workers.dev" ' +
       'value="' + esc((state.creds.__proxy) || '') + '"></label>' +
       '<label class="field"><span><input id="sync-remember" type="checkbox"' +
-      (y.remember || c.key ? ' checked' : '') + '> Remember on this device' +
+      (y.remember || c.key ? ' checked' : '') + '> Remember key on this device ' +
+      '(kept even if you clear your data)' +
       '</span></label>' +
       '<div class="btns"><button class="btn" data-action="sync"' +
       (y.busy ? ' disabled' : '') + '>' + (y.busy ? 'Syncing…' : 'Sync now') +
@@ -2595,23 +2673,32 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
         const el = document.querySelector('#sync-status');
         if (el) el.textContent = m;
       }, proxy);
-      const today = new Date().toISOString().slice(0, 10);
-      const snap = T212Api.positionsToTxs(data.positions, acct, today);
+      const orders = T212Api.ordersToTxs(data.orders, acct);
+      // Skip orders already imported from a CSV (same day, ticker, size).
+      const seen = new Set(state.txs.filter((t) => t.broker === 'trading212' &&
+        (t.type === 'buy' || t.type === 'sell') && String(t.id).indexOf('api|') !== 0)
+        .map((t) => [t.date, T212Api.cleanTicker(t.ticker), t.type,
+          Math.round(t.qty * 1e4)].join('|')));
+      const fresh = orders.filter((t) => !seen.has([t.date, t.ticker, t.type,
+        Math.round(t.qty * 1e4)].join('|')));
+      const open = T212Api.openingTxs(data.positions, fresh, acct);
       const divs = T212Api.dividendsToTxs(data.dividends, acct, state.txs);
-      const all = T212Api.assignIds(snap.concat(divs.txs));
+      const all = T212Api.assignIds(fresh.concat(open.txs, divs.txs));
       all.forEach((x) => { x.portfolio = pf; });
-      // Replace any earlier snapshot taken today for this account.
-      const stale = state.txs.filter((t) => t.broker === 'trading212' &&
-        t.type === 'holding' && (t.account || '') === acct && t.date === today &&
-        pfOf(t) === pf).map((t) => t.id);
+      // Remove earlier synced snapshots and opening rows for this account.
+      const stale = state.txs.filter((t) => String(t.id).indexOf('api|') === 0 &&
+        (t.account || '') === acct &&
+        (t.type === 'holding' || t.ref === 'opening')).map((t) => t.id);
       await Store.deleteTxs(stale);
       const added = await Store.addTxs(all);
       if (y.remember) state.creds[acct] = { key, secret };
       else delete state.creds[acct];
       await Store.setKV('creds', state.creds);
-      y.msg = 'Synced ' + snap.length + ' holdings and ' + divs.txs.length +
+      y.msg = 'Synced ' + fresh.length + ' trades and ' + divs.txs.length +
         ' dividend payments (' + added + ' new)' +
-        (divs.dup ? ', ' + divs.dup + ' already in your CSV files skipped' : '') +
+        (open.gaps ? '. ' + open.gaps + ' holdings were bought before the ' +
+          'history Trading 212 returns, so an opening balance was added for them' : '') +
+        (divs.dup ? '. ' + divs.dup + ' dividends already in your CSV files skipped' : '') +
         '.';
       y.bad = false;
     } catch (e) {
@@ -2736,7 +2823,12 @@ details p { margin: 6px 0 10px; font-size: 14px; color: var(--muted); }
       return;
     }
     state.confirmClear = false;
+    // Keep saved API keys, the relay address and downloaded index data.
+    const keepCreds = await Store.getKV('creds');
+    const keepBench = await Store.getKV('bench');
     await Store.clearAll();
+    if (keepCreds) await Store.setKV('creds', keepCreds);
+    if (keepBench) await Store.setKV('bench', keepBench);
     state.settings = { prices: {}, target: 0, types: {}, view: null };
     state.log = [];
     await reload();
